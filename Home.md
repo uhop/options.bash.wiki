@@ -64,6 +64,10 @@ The library is organized into independently sourceable modules:
 - [args-help.sh](./args‐help.sh) — auto-generated colored help screen.
 - [args-version.sh](./args‐version.sh) — `--version` / `-v` handler.
 
+**Testing:**
+
+- [test.sh](./test.sh) — built-in test harness: assertions, colored output, runner.
+
 # Module layers
 
 ```
