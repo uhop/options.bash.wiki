@@ -108,3 +108,4 @@ The project is distributed under the BSD 3-Clause license.
 
 - [GitHub repository](https://github.com/uhop/options.bash)
 - [Architecture](https://github.com/uhop/options.bash/blob/main/ARCHITECTURE.md)
+- [Release history](./Release‐history)
