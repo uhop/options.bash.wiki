@@ -1,6 +1,6 @@
 # ansi-utils.sh
 
-Shared ANSI utilities used by both [ansi.sh](./ansi.sh) and [ansi-tput.sh](./ansi-tput.sh). Provides color math, escape-code stripping, style composition, and terminal-aware output helpers.
+Shared ANSI utilities used by both [ansi.sh](./ansi.sh) and [ansi-tput.sh](./ansi‐tput.sh). Provides color math, escape-code stripping, style composition, and terminal-aware output helpers.
 
 You typically do not need to source this module directly — it is loaded automatically by `ansi.sh` or `ansi-tput.sh`.
 

@@ -3,9 +3,9 @@
 ANSI terminal control via raw escape sequences. This is the **primary** ANSI module — use it unless you specifically need `tput`-based terminal queries.
 
 **Bash requirement:** 4.0+
-**Dependencies:** [ansi-utils.sh](./ansi-utils.sh) (auto-loaded)
+**Dependencies:** [ansi-utils.sh](./ansi‐utils.sh) (auto-loaded)
 **Include guard:** `ansi::fg`
-**Mutually exclusive with:** [ansi-tput.sh](./ansi-tput.sh) — source only one.
+**Mutually exclusive with:** [ansi-tput.sh](./ansi‐tput.sh) — source only one.
 
 ## Usage
 

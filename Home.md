@@ -50,8 +50,8 @@ The library is organized into independently sourceable modules:
 **Terminal output:**
 
 - [ansi.sh](./ansi.sh) — ANSI escape codes via raw sequences (bash 4.0+). The primary ANSI module.
-- [ansi-tput.sh](./ansi-tput.sh) — alternative ANSI implementation via `tput` (bash 4.3+).
-- [ansi-utils.sh](./ansi-utils.sh) — shared ANSI utilities: color math, stripping, composing, output helpers.
+- [ansi-tput.sh](./ansi‐tput.sh) — alternative ANSI implementation via `tput` (bash 4.3+).
+- [ansi-utils.sh](./ansi‐utils.sh) — shared ANSI utilities: color math, stripping, composing, output helpers.
 
 **Text layout:**
 
@@ -61,8 +61,8 @@ The library is organized into independently sourceable modules:
 **Option parsing:**
 
 - [args.sh](./args.sh) — CLI option and command parsing via `getopt`.
-- [args-help.sh](./args-help.sh) — auto-generated colored help screen.
-- [args-version.sh](./args-version.sh) — `--version` / `-v` handler.
+- [args-help.sh](./args‐help.sh) — auto-generated colored help screen.
+- [args-version.sh](./args‐version.sh) — `--version` / `-v` handler.
 
 # Module layers
 

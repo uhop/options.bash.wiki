@@ -3,7 +3,7 @@
 Alternative ANSI terminal control via `tput`. Use this when you need terminal-database-aware sequences or query terminal capabilities (dimensions, color count). For most use cases, [ansi.sh](./ansi.sh) is preferred.
 
 **Bash requirement:** 4.3+
-**Dependencies:** [ansi-utils.sh](./ansi-utils.sh) (auto-loaded)
+**Dependencies:** [ansi-utils.sh](./ansi‐utils.sh) (auto-loaded)
 **Include guard:** `ansi::fg`
 **Mutually exclusive with:** [ansi.sh](./ansi.sh) — source only one.
 
