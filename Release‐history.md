@@ -1,6 +1,6 @@
 # Release history
 
-## 1.0.0 — *upcoming*
+## 1.0.0 — 2026-03-21
 
 Initial release.
 
