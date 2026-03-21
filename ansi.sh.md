@@ -54,7 +54,7 @@ Associative array of all named escape sequences. Keys include:
 - **Default colors:** `fg_default`, `bg_default`
 - **Named colors:** `fg_red`, `fg_bright_red`, `bg_green`, `bg_bright_green`, etc.
 - **Cursor movement:** `cursor_up1`, `cursor_down1`, `cursor_left1`, `cursor_right1`, `cursor_next_line1`, `cursor_prev_line1`, `cursor_column1`, `cursor_home`, `cursor_forward1`, `cursor_backward1`
-- **Cursor management:** `cursor_save`, `cursor_restore`, `cursor_get_pos`, `cursor_show`, `cursor_hide`
+- **Cursor management:** `cursor_save`, `cursor_restore`, `cursor_save_pos`, `cursor_restore_pos`, `cursor_get_pos`, `cursor_show`, `cursor_hide`
 - **Clear:** `clear_eos`, `clear_bos`, `clear_screen`, `clear_screen_all`, `clear_eol`, `clear_bol`, `clear_line`
 - **Screen:** `screen_scroll_up1`, `screen_scroll_down1`, `screen_save`, `screen_restore`, `screen_alt_on`, `screen_alt_off`, `screen_report_focus_on`, `screen_report_focus_off`
 - **Miscellaneous:** `wrapping_on`, `wrapping_off`, `bracketed_paste_on`, `bracketed_paste_off`, `esc`, `cursor_delete`, `cursor_go_up1`

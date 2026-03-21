@@ -135,11 +135,18 @@ esac
 
 ### args_cleaned
 
-Remaining positional arguments after options and commands are consumed. Use `eval set --` to restore:
+Array of remaining positional arguments after options and commands are consumed.
 
 ```bash
-eval set -- "${args_cleaned}"
-echo "Remaining args: $@"
+# Iterate over remaining arguments
+for arg in "${args_cleaned[@]}"; do
+  echo "Arg: $arg"
+done
+
+# Check if any remain
+if [[ "${#args_cleaned[@]}" -gt 0 ]]; then
+  echo "Has positional arguments"
+fi
 ```
 
 ## Configuration globals

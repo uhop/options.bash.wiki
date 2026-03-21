@@ -63,7 +63,7 @@ test::match "$(ansi::make bold)" $'\e' "contains escape byte"
 Assert that `HAYSTACK` contains the substring `NEEDLE` (uses `grep -qF`).
 
 ```bash
-test::contains "$args_cleaned" "foo" "positional arg present"
+test::contains "${args_cleaned[*]}" "foo" "positional arg present"
 ```
 
 ### test::ok [MSG]
