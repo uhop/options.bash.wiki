@@ -63,6 +63,7 @@ The library is organized into independently sourceable modules:
 - [args.sh](./args.sh) — CLI option and command parsing via `getopt`.
 - [args-help.sh](./args‐help.sh) — auto-generated colored help screen.
 - [args-version.sh](./args‐version.sh) — `--version` / `-v` handler.
+- [args-completion.sh](./args‐completion.sh) — bash completion script generation.
 
 **Testing:**
 
@@ -71,13 +72,13 @@ The library is organized into independently sourceable modules:
 # Module layers
 
 ```
-┌─────────────┐  ┌───────────────┐
-│  args-help  │  │ args-version  │    ← high-level: help/version handlers
-├─────────────┤  └───────┬───────┘
-│   args.sh   │          │            ← option/command parsing
+┌─────────────┐  ┌───────────────┐  ┌─────────────────┐
+│  args-help  │  │ args-version  │  │ args-completion │  ← high-level handlers
+├─────────────┤  └───────┬───────┘  └─────────────────┘
+│   args.sh   │          │                               ← option/command parsing
 ├─────┬───────┘          │
 │     │                  │
-│  ┌──┴──────┐  ┌───────┘
+│  ┌──┴──────┐  ┌────────┘
 │  │ box.sh  │  │
 │  ├─────────┤  │
 │  │ ansi.sh │  │                     ← terminal output (pick one)

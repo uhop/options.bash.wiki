@@ -75,11 +75,35 @@ args::option "--verbose" "Enable verbose output\nShows detailed progress"
 
 Add options to the immediate-option list. Immediate options trigger their handler function right after parsing and before returning control.
 
-Default immediate options: `-h`, `--help`, `-v`, `--version`.
+Default immediate options: `-h`, `--help`, `-v`, `--version`, `--bash-completion`.
 
 ```bash
 args::immediate "--license"
 # Now --license will trigger args::option::license if defined
+```
+
+### args::on_options FUNCTION
+
+Register a function to be called after options are extracted but before immediate options are dispatched. Hooks run in registration order.
+
+```bash
+my_pre_dispatch() {
+  echo "Options parsed"
+}
+args::on_options my_pre_dispatch
+```
+
+Used by `args-completion.sh` for auto-registration of completion scripts. Since immediate options (`-h`, `--bash-completion`) call `exit`, this is the only hook that fires in those cases.
+
+### args::on_parse FUNCTION
+
+Register a function to be called after every successful `args::parse`. Hooks run in registration order, after all option processing and command validation. Does **not** fire when immediate options exit early.
+
+```bash
+my_post_parse() {
+  echo "Parse complete: command=$args_command"
+}
+args::on_parse my_post_parse
 ```
 
 ### args::try_help
@@ -96,8 +120,10 @@ Internally:
 1. Builds `getopt` option strings from registered options.
 2. Calls `getopt` to normalize the arguments.
 3. Iterates parsed arguments, populating `args_options`.
-4. Handles immediate options (calls `args::option::NAME` functions).
-5. Validates commands if any were registered.
+4. Calls registered `args::on_options` hooks.
+5. Handles immediate options (calls `args::option::NAME` functions, which typically exit).
+6. Validates commands if any were registered.
+7. Calls registered `args::on_parse` hooks.
 
 ## Result globals
 
