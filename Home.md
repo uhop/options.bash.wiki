@@ -69,6 +69,8 @@ The library is organized into independently sourceable modules:
 
 - [test.sh](./test.sh) — built-in test harness: assertions, colored output, runner.
 
+**Examples:** [`examples/`](https://github.com/uhop/options.bash/tree/main/examples) — bootstrap, simple tool, cleanup utility, rich output.
+
 # Module layers
 
 ```
