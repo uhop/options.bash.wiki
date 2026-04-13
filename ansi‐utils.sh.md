@@ -127,6 +127,14 @@ ansi::out "${BOLD}${GREEN}Done${RESET_ALL}"
 
 Returns 0.
 
+### ansi::warn ARGS...
+
+Terminal-aware `echo -e` to stderr. Strips ANSI codes when stderr is not a terminal. **Returns 0** — safe to use under `set -e` when you need to print a warning without terminating.
+
+```bash
+ansi::warn "${YELLOW}Warning:${RESET_ALL} retrying in 5s"
+```
+
 ### ansi::err ARGS...
 
 Terminal-aware `echo -e` to stderr. Strips ANSI codes when stderr is not a terminal. **Always returns 1.**

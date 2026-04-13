@@ -180,6 +180,10 @@ Terminal-aware multi-line output. Each line is printed with `echo -e`. When stdo
 
 Returns 0.
 
+### box::warn STRING
+
+Like `box::out` but to stderr. **Returns 0** — safe to use under `set -e`.
+
 ### box::err STRING
 
 Like `box::out` but to stderr. **Returns 1.**

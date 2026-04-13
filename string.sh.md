@@ -84,6 +84,15 @@ string::out "${RED}Error:${RESET_ALL} something broke"
 
 Returns 0.
 
+### string::warn ARGS...
+
+Like `string::out`, but writes to stderr. **Returns 0** — safe to use under `set -e` when you need to print a warning without terminating.
+
+```bash
+string::warn "${YELLOW}Warning:${RESET_ALL} file is empty"
+# Writes to stderr, returns 0
+```
+
 ### string::err ARGS...
 
 Like `string::out`, but writes to stderr. **Always returns 1** — designed for error reporting where the return code signals failure.

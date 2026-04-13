@@ -102,7 +102,8 @@ The library is organized into independently sourceable modules:
 - `set -euo pipefail` at the top of every module.
 - Functions use `module::submodule::name` naming (e.g., `ansi::fg`, `box::exec`, `string::pad`).
 - Use `ansi::out` / `box::out` / `string::out` instead of raw `echo` for terminal-safe output.
-- Error output functions (`ansi::err`, `box::err`, `string::err`) write to stderr and return 1.
+- Warning functions (`::warn`) write to stderr and return 0 — safe under `set -e`.
+- Error functions (`::err`) write to stderr and return 1 — use `|| true` to suppress.
 - Set `ANSI_NO_SIMPLE_COMMAND_NAMES=1` before sourcing to suppress global color/style names.
 
 # Formalities
