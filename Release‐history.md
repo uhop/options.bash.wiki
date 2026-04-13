@@ -1,5 +1,16 @@
 # Release history
 
+## 1.2.0 — 2026-04-12
+
+- **Bugfix: `args::parse` spaces** — positional arguments containing spaces are no longer corrupted. Removed `printf '%q'` double-escaping; `getopt` already handles quoting.
+- **Bugfix: `args::try_help` standalone** — no longer crashes when `ansi.sh` is not loaded. Sniffs for `ansi::out` / `ansi::hyperlink` and falls back to plain `echo`.
+- **Bugfix: `grep` on Mac** — fixed `grep` option incompatibility with BSD `grep`.
+- **Bugfix: `args::completion::register`** — force-overwrites stale completion files.
+- **`ansi::warn`**, **`string::warn`**, **`box::warn`** — new stderr output functions that return 0 (safe under `set -e`). Use `::warn` when you need to print to stderr without triggering `set -e`; `::err` still returns 1.
+- **Bootstrap** — `git pull` now uses `--no-recurse-submodules` to skip the wiki submodule.
+- **Tests** — expanded to 168 automated assertions (from ~120). New coverage: `warn`/`err` return codes, positional args with spaces/quotes/dollar signs, optional argument parsing, `args::try_help`.
+- **Docs** — fixed incorrect dependency graph in ARCHITECTURE.md, added `::warn` to all docs and wiki pages.
+
 ## 1.1.0 — 2026-03-23
 
 - **args-completion.sh** — bash completion script generation from `args.sh` registration data, with auto-registration via `args::on_options` hook, format-versioned completion files, and `--bash-completion` immediate option.
