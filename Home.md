@@ -52,6 +52,7 @@ The library is organized into independently sourceable modules:
 - [ansi.sh](./ansi.sh) — ANSI escape codes via raw sequences (bash 4.0+). The primary ANSI module.
 - [ansi-tput.sh](./ansi‐tput.sh) — alternative ANSI implementation via `tput` (bash 4.3+).
 - [ansi-utils.sh](./ansi‐utils.sh) — shared ANSI utilities: color math, stripping, composing, output helpers.
+- [ansi-semantic.sh](./ansi‐semantic.sh) — semantic color globals: ERROR, WARN, INFO, OK.
 
 **Text layout:**
 
@@ -90,6 +91,9 @@ The library is organized into independently sourceable modules:
 │  ├─────────┤  │
 │  │ ansi-   │◄─┘                     ← shared ANSI utilities
 │  │ utils.sh│
+│  ├─────────┤
+│  │ ansi-   │                        ← semantic colors (ERROR, WARN, INFO, OK)
+│  │semantic │
 │  ├─────────┤
 │  │string.sh│                        ← string primitives
 │  └─────────┘
