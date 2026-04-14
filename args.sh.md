@@ -181,8 +181,7 @@ Set these after `args::program` and before `args::parse`:
 
 | Variable | Default | Description |
 |---|---|---|
-| `args_program_required_command` | `"yes"` | If `"yes"`, error when no command is given (only when commands are defined) |
-| `args_program_default_command` | `""` | Default command when none is given. Implicitly sets `required_command` to `"no"`. Help screen annotates it with *(default)*. |
+| `args_program_default_command` | `""` | Default command when none is given. Makes command optional. Help screen annotates it with *(default)*. |
 | `args_program_help_style` | `"grid"` | Help layout: `"grid"` (side-by-side) or `"list"` (stacked) |
 | `args_program_usage` | `""` | Custom usage text (overrides auto-generated) |
 | `args_program_header` | `""` | Text between description and usage section |
@@ -190,7 +189,6 @@ Set these after `args::program` and before `args::parse`:
 
 ```bash
 args_program_default_command="edit"  # "edit" if no command given
-args_program_required_command="no"   # commands are optional
 args_program_help_style="list"       # description below option name
 
 # Custom usage (use box::make for multi-line)
