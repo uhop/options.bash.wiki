@@ -32,7 +32,7 @@ The help screen includes:
 2. **Custom header:** `args_program_header` if set.
 3. **Usage:** auto-generated or custom (`args_program_usage`).
 4. **Options section:** all registered options with descriptions.
-5. **Commands section:** all registered commands with descriptions.
+5. **Commands section:** all registered commands with descriptions. The default command (if `args_program_default_command` is set) is annotated with *(default)*.
 6. **Footer:** `args_program_footer` or URL if set.
 
 ### args::option::h
