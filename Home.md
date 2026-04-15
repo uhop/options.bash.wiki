@@ -66,6 +66,10 @@ The library is organized into independently sourceable modules:
 - [args-version.sh](./args‐version.sh) — `--version` / `-v` handler.
 - [args-completion.sh](./args‐completion.sh) — bash completion script generation.
 
+**Dependency checks:**
+
+- [deps.sh](./deps.sh) — assert external tools are on `$PATH`.
+
 **Testing:**
 
 - [test.sh](./test.sh) — built-in test harness: assertions, colored output, runner.
