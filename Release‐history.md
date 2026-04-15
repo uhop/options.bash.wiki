@@ -1,5 +1,14 @@
 # Release history
 
+## 1.3.0 — 2026-04-15
+
+- **`ansi-semantic.sh`** — new module providing semantic color globals (`ERROR`, `WARN`, `INFO`, `OK`) composed from base ANSI styles. Replaces the manual composition duplicated across client scripts.
+- **`args_program_default_command`** — new global. When set, makes the command word optional; if no command matches on the command line, `args_command` is set to the default. The `--help` screen annotates the default with `(default)`.
+- **`args_cleaned` strips the matched command word** — breaking change. `args::parse` now removes the command from `args_cleaned`, so scripts get clean positional args without manually shifting. The default-command case is unaffected.
+- **`args_program_required_command` removed** — breaking change. The required/optional distinction is now inferred from `args_program_default_command` (no default = required, has default = optional). Two states instead of three; scripts that set `args_program_required_command="no"` must either add a default command or remove the line.
+- **`deps.sh`** — new module. `deps::need <tool>...` asserts that external tools are on `$PATH`; missing tools are reported in one aggregate line prefixed with the program name and the script exits 1. Uses plain `echo`, so it is safe to source before any ANSI module; program name resolves via `${args_program_name:-${0##*/}}`, so it works before `args::program`.
+- **Docs** — `AGENTS.md`, `ARCHITECTURE.md`, `llms.txt`, `README.md`, and wiki pages updated for all of the above.
+
 ## 1.2.0 — 2026-04-12
 
 - **Bugfix: `args::parse` spaces** — positional arguments containing spaces are no longer corrupted. Removed `printf '%q'` double-escaping; `getopt` already handles quoting.
