@@ -1,6 +1,6 @@
 # box.sh
 
-Text box layout engine for multi-line strings. Normalize line widths, add padding, align within a bounding box, and stack boxes horizontally or vertically.
+Text box layout engine for multi-line strings. Normalize line widths, add padding, align within a bounding box, frame with border themes, and stack boxes horizontally or vertically.
 
 **Bash requirement:** 4.0+
 **Dependencies:** [string.sh](./string.sh) (auto-loaded)
@@ -80,6 +80,7 @@ box::exec "$lines" align_lr center 40 align_tb center 10
 | `pad_tb` | `pv` | TOP BOTTOM | Add TOP blank lines above, BOTTOM below |
 | `align_lr` | `ah` | ALIGN WIDTH | Align the box within a horizontal space of WIDTH |
 | `align_tb` | `av` | ALIGN HEIGHT | Align the box within a vertical space of HEIGHT |
+| `frame` | `f` | THEME | Draw a border around the box using theme THEME |
 | `set_pad` | `sp` | CHAR | Change the padding character (default: space) |
 | `clean` | `c` | _(none)_ | Strip ANSI codes from all lines |
 | `extract` | `e` | FROM COUNT | Extract COUNT lines starting at index FROM |
@@ -88,6 +89,8 @@ box::exec "$lines" align_lr center 40 align_tb center 10
 
 - Horizontal: `left` / `l`, `right` / `r`, `center` / `c`
 - Vertical: `top` / `t`, `bottom` / `b`, `center` / `c`
+
+**Frame themes:** `ascii`, `unicode`, `rounded`, `double`, `heavy` — plus custom themes (see [frame](#frame-theme)).
 
 #### normalize
 
@@ -130,6 +133,25 @@ Align the box within a taller vertical space. Blank lines are added to reach HEI
 
 ```bash
 box::exec "$box" align_tb center 10  # center in 10 lines
+```
+
+#### frame THEME
+
+Draw a border around the box. Width and height grow by 2. `THEME` is one of `ascii` (`+-|`), `unicode` (`┌┐└┘─│`), `rounded` (`╭╮╰╯─│`), `double` (`╔╗╚╝═║`), `heavy` (`┏┓┗┛━┃`), or a custom theme.
+
+```bash
+box::exec "$box" frame rounded
+box::exec "$lines" normalize center pad_lr 2 2 frame rounded   # inner padding
+box::exec "$lines" normalize center frame rounded pad_lr 2 2   # outer margin
+```
+
+Padding before `frame` is inner padding; padding after is outer margin — the distinction is just command order.
+
+A theme is a global `box_theme_<name>` holding exactly 6 characters: the top-left, top-right, bottom-left, and bottom-right corners, then the horizontal and vertical edge characters. Define your own to add a theme:
+
+```bash
+box_theme_stars='******'
+box::exec "$box" frame stars
 ```
 
 #### set_pad CHAR

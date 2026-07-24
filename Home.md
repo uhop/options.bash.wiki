@@ -66,7 +66,7 @@ The library is organized into independently sourceable modules:
 **Text layout:**
 
 - [string.sh](./string.sh) — string primitives: pad, clean, length, output helpers.
-- [box.sh](./box.sh) — text box layout engine: normalize, pad, align, stack multi-line strings.
+- [box.sh](./box.sh) — text box layout engine: normalize, pad, align, frame, stack multi-line strings.
 
 **Option parsing:**
 
