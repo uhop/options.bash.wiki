@@ -1,5 +1,15 @@
 # Release history
 
+## 1.4.0 — 2026-07-24
+
+- **`box::exec frame`** — new pipeline command (alias `f`): draws a border around a box. Five built-in themes (`ascii`, `unicode`, `rounded`, `double`, `heavy`); custom themes via 6-character `box_theme_<name>` globals (corners TL TR BL BR + horizontal + vertical edges). Padding before `frame` is inner padding, after it is outer margin — the distinction is just command order.
+- **`deps::have`** — new silent predicate in `deps.sh`: returns 0 when every listed tool is on `$PATH`, 1 at the first missing one; no output, never exits. The soft-fallback companion to `deps::need` ("use `bat` if present, else `cat`").
+- **Bugfix: multibyte padding** — `string::make_pad` built non-space pads with byte-oriented `tr`, mangling multibyte fill characters (`─` degraded to stray bytes). Now uses character-aware parameter expansion, which also drops a fork+pipe from a hot path.
+- **Bugfix: loop-variable scoping** — library functions leaked undeclared loop iterators (`i`, `line`, `arg`, `color`, …) into the caller's scope; a caller looping over `box::exec` with its own `i` would loop forever. All sites across all modules fixed; generated bash-completion functions now declare their iterators too, and the completion format version was bumped to 2 so existing generated files regenerate automatically. New `tests/test-scoping.sh` guards the class.
+- **HTTPS clone instructions** — README, AGENTS.md, and wiki Quick starts clone via `https://` (was `git@`); fixed broken links to the `ansi-semantic.sh` wiki page (Unicode-hyphen vs ASCII filename mismatch).
+- **Wiki navigation + search** — curated `_Sidebar.md` and full-text search: committed `search-index.json` with the wiki-search app link on Home, GitHub scoped search as fallback.
+- **Docs** — `AGENTS.md`, `ARCHITECTURE.md`, `llms.txt`, `README.md`, and wiki pages updated for all of the above.
+
 ## 1.3.0 — 2026-04-15
 
 - **`ansi-semantic.sh`** — new module providing semantic color globals (`ERROR`, `WARN`, `INFO`, `OK`) composed from base ANSI styles. Replaces the manual composition duplicated across client scripts.
