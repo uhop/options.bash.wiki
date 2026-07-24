@@ -1,0 +1,1578 @@
+{
+  "v": 1,
+  "site": {
+    "name": "options.bash wiki",
+    "urlTemplate": "https://github.com/uhop/options.bash/wiki/{page}",
+    "fragments": true
+  },
+  "docs": [
+    {
+      "id": 0,
+      "page": "Home",
+      "title": "options.bash",
+      "heading": "options.bash",
+      "anchor": "optionsbash",
+      "text": "[![CI][ci-img]][ci-url] [ci-img]: https://github.com/uhop/options.bash/actions/workflows/tests.yml/badge.svg [ci-url]: https://github.com/uhop/options.bash/actions/workflows/tests.yml options.bash is a pure Bash library for building CLI utilities with rich terminal output and option parsing. It requires Bash 4.0+ and has zero external dependencies beyond coreutils and getopt. For AI assistants: see llms.txt for LLM-optimized documentation. Major features: Zero external dependencies — pure Bash, no Python, no Node, no compiled binaries. Rich terminal output — colors, styles, cursor control, hyperlinks, true color support. Option parsing — wraps getopt with a clean API for options, commands, and arguments. Auto-generated help — colored help screens built from your option definitions. Box layout engine — normalize, pad, align, and stack multi-line text blocks. Terminal-aware output — ANSI codes are automatically stripped when piped to files. Include guards — modules can be sourced multiple times safely. Auto-dependency resolution — modules load their own dependencies."
+    },
+    {
+      "id": 1,
+      "page": "Home",
+      "title": "options.bash",
+      "heading": "Quick start",
+      "anchor": "quick-start",
+      "text": "Clone or add as a sparse worktree: git clone https://github.com/uhop/options.bash.git Source the modules you need: #!/usr/bin/env bash set -euo pipefail LIBDIR=\"/path/to/options.bash\" source \"${LIBDIR}/args.sh\" source \"${LIBDIR}/args-help.sh\" source \"${LIBDIR}/args-version.sh\" args::program \"my-tool\" \"1.0.0\" \"Does useful things\" args::option \"-v, --version\" \"Show version\" args::option \"-h, --help\" \"Show help\" args::option \"--output, -o\" \"Output file\" \"file\" args::option \"build\" \"Build the project\" args::parse \"$@\""
+    },
+    {
+      "id": 2,
+      "page": "Home",
+      "title": "options.bash",
+      "heading": "Search",
+      "anchor": "search",
+      "text": "🔍 Search this wiki — ranked, deep-linked search via wiki-search; install the bookmarklet to search in place. Fallback: GitHub wiki search."
+    },
+    {
+      "id": 3,
+      "page": "Home",
+      "title": "options.bash",
+      "heading": "Documentation",
+      "anchor": "documentation",
+      "text": "The library is organized into independently sourceable modules: Terminal output: ansi.sh — ANSI escape codes via raw sequences (bash 4.0+). The primary ANSI module. ansi-tput.sh — alternative ANSI implementation via tput (bash 4.3+). ansi-utils.sh — shared ANSI utilities: color math, stripping, composing, output helpers. ansi-semantic.sh — semantic color globals: ERROR, WARN, INFO, OK. Text layout: string.sh — string primitives: pad, clean, length, output helpers. box.sh — text box layout engine: normalize, pad, align, stack multi-line strings. Option parsing: args.sh — CLI option and command parsing via getopt. args-help.sh — auto-generated colored help screen. args-version.sh — --version / -v handler. args-completion.sh — bash completion script generation. Dependency checks: deps.sh — assert external tools are on $PATH. Testing: test.sh — built-in test harness: assertions, colored output, runner. Examples: examples/ — bootstrap, simple tool, cleanup utility, rich output."
+    },
+    {
+      "id": 4,
+      "page": "Home",
+      "title": "options.bash",
+      "heading": "Module layers",
+      "anchor": "module-layers",
+      "text": "┌─────────────┐ ┌───────────────┐ ┌─────────────────┐ │ args-help │ │ args-version │ │ args-completion │ ← high-level handlers ├─────────────┤ └───────┬───────┘ └─────────────────┘ │ args.sh │ │ ← option/command parsing ├─────┬───────┘ │ │ │ │ │ ┌──┴──────┐ ┌────────┘ │ │ box.sh │ │ │ ├─────────┤ │ │ │ ansi.sh │ │ ← terminal output (pick one) │ │ —or— │ │ │ │ ansi- │ │ │ │ tput.sh │ │ │ ├─────────┤ │ │ │ ansi- │◄─┘ ← shared ANSI utilities │ │ utils.sh│ │ ├─────────┤ │ │ ansi- │ ← semantic colors (ERROR, WARN, INFO, OK) │ │semantic │ │ ├─────────┤ │ │string.sh│ ← string primitives │ └─────────┘ ansi.sh and ansi-tput.sh are mutually exclusive — source only one."
+    },
+    {
+      "id": 5,
+      "page": "Home",
+      "title": "options.bash",
+      "heading": "Key conventions",
+      "anchor": "key-conventions",
+      "text": "set -euo pipefail at the top of every module. Functions use module::submodule::name naming (e.g., ansi::fg, box::exec, string::pad). Use ansi::out / box::out / string::out instead of raw echo for terminal-safe output. Warning functions (::warn) write to stderr and return 0 — safe under set -e. Error functions (::err) write to stderr and return 1 — use || true to suppress. Set ANSINOSIMPLECOMMANDNAMES=1 before sourcing to suppress global color/style names."
+    },
+    {
+      "id": 6,
+      "page": "Home",
+      "title": "options.bash",
+      "heading": "Formalities",
+      "anchor": "formalities",
+      "text": "The project is distributed under the BSD 3-Clause license. GitHub repository Architecture Release history"
+    },
+    {
+      "id": 7,
+      "page": "Release‐history",
+      "title": "Release history",
+      "heading": "Release history",
+      "anchor": "release-history",
+      "text": "Release history"
+    },
+    {
+      "id": 8,
+      "page": "Release‐history",
+      "title": "Release history",
+      "heading": "1.3.0 — 2026-04-15",
+      "anchor": "130--2026-04-15",
+      "text": "ansi-semantic.sh — new module providing semantic color globals (ERROR, WARN, INFO, OK) composed from base ANSI styles. Replaces the manual composition duplicated across client scripts. argsprogramdefaultcommand — new global. When set, makes the command word optional; if no command matches on the command line, argscommand is set to the default. The --help screen annotates the default with (default). argscleaned strips the matched command word — breaking change. args::parse now removes the command from argscleaned, so scripts get clean positional args without manually shifting. The default-command case is unaffected. argsprogramrequiredcommand removed — breaking change. The required/optional distinction is now inferred from argsprogramdefaultcommand (no default = required, has default = optional). Two states instead of three; scripts that set argsprogramrequiredcommand=\"no\" must either add a default command or remove the line. deps.sh — new module. deps::need ... asserts that external tools are on $PATH; missing tools are reported in one aggregate line prefixed with the program name and the script exits 1. Uses plain echo, so it is safe to source before any ANSI module; program name resolves via ${argsprogramname:-${0##/}}, so it works before args::program. Docs — AGENTS.md, ARCHITECTURE.md, llms.txt, README.md, and wiki pages updated for all of the above."
+    },
+    {
+      "id": 9,
+      "page": "Release‐history",
+      "title": "Release history",
+      "heading": "1.2.0 — 2026-04-12",
+      "anchor": "120--2026-04-12",
+      "text": "Bugfix: args::parse spaces — positional arguments containing spaces are no longer corrupted. Removed printf '%q' double-escaping; getopt already handles quoting. Bugfix: args::tryhelp standalone — no longer crashes when ansi.sh is not loaded. Sniffs for ansi::out / ansi::hyperlink and falls back to plain echo. Bugfix: grep on Mac — fixed grep option incompatibility with BSD grep. Bugfix: args::completion::register — force-overwrites stale completion files. ansi::warn, string::warn, box::warn — new stderr output functions that return 0 (safe under set -e). Use ::warn when you need to print to stderr without triggering set -e; ::err still returns 1. Bootstrap — git pull now uses --no-recurse-submodules to skip the wiki submodule. Tests — expanded to 168 automated assertions (from 120). New coverage: warn/err return codes, positional args with spaces/quotes/dollar signs, optional argument parsing, args::tryhelp. Docs — fixed incorrect dependency graph in ARCHITECTURE.md, added ::warn to all docs and wiki pages."
+    },
+    {
+      "id": 10,
+      "page": "Release‐history",
+      "title": "Release history",
+      "heading": "1.1.0 — 2026-03-23",
+      "anchor": "110--2026-03-23",
+      "text": "args-completion.sh — bash completion script generation from args.sh registration data, with auto-registration via args::onoptions hook, format-versioned completion files, and --bash-completion immediate option. examples/ — code samples: bootstrap file, simple CLI tool, completion cleanup utility, rich output demo. args::onoptions hooks simplified — called without arguments (same as args::onparse). Bootstrap pattern renamed from main.sh to bootstrap.sh."
+    },
+    {
+      "id": 11,
+      "page": "Release‐history",
+      "title": "Release history",
+      "heading": "1.0.0 — 2026-03-21",
+      "anchor": "100--2026-03-21",
+      "text": "Initial release. ansi.sh — ANSI escape codes via raw sequences: colors, styles, cursor control, hyperlinks, true color. ansi-tput.sh — alternative ANSI implementation via tput. ansi-utils.sh — shared ANSI utilities: color math, stripping, composing, output helpers. string.sh — string primitives: pad, clean, length, terminal-aware output. box.sh — text box layout engine: normalize, pad, align, stack multi-line strings. args.sh — CLI option and command parsing via getopt. args-help.sh — auto-generated colored help screen. args-version.sh — --version / -v handler. test.sh — built-in test harness with assertions and runner."
+    },
+    {
+      "id": 12,
+      "page": "ansi-semantic.sh",
+      "title": "ansi-semantic.sh",
+      "heading": "ansi-semantic.sh",
+      "anchor": "ansi-semanticsh",
+      "text": "Semantic color globals for CLI feedback: ERROR, WARN, INFO, OK. Eliminates manual composition of ANSI styles for common message types. Bash requirement: 4.0+ Dependencies: ansi.sh (auto-loaded) Include guard: ansi::semantic::define"
+    },
+    {
+      "id": 13,
+      "page": "ansi-semantic.sh",
+      "title": "ansi-semantic.sh",
+      "heading": "Usage",
+      "anchor": "usage",
+      "text": "source \"/path/to/options.bash/ansi-semantic.sh\" ansi::out \"${ERROR} ERROR ${RESETALL} Something went wrong\" ansi::out \"${WARN} WARN ${RESETALL} Check your configuration\" ansi::out \"${INFO}Processing:${RESETALL} 42 files\" ansi::out \"${OK}Done:${RESETALL} All checks passed\""
+    },
+    {
+      "id": 14,
+      "page": "ansi-semantic.sh",
+      "title": "ansi-semantic.sh",
+      "heading": "Semantic globals",
+      "anchor": "semantic-globals",
+      "text": "On source, the module defines these globals: Global Default composition Appearance --- --- --- SEMANTICERROR bold bright-white on red background Error messages SEMANTICWARN bold bright-white on blue background Warning messages SEMANTICINFO bold cyan Informational messages SEMANTICOK bold green Success messages The SEMANTIC-prefixed forms are always defined. Simple names (ERROR, WARN, INFO, OK) are aliases defined by default. Suppress simple names: Set ANSINOSEMANTICNAMES=1 before sourcing. The SEMANTIC globals remain available. ANSINOSEMANTICNAMES=1 source \"/path/to/options.bash/ansi-semantic.sh\" SEMANTICERROR works, ERROR does not ansi::out \"${SEMANTICERROR}Error${RESETALL}\""
+    },
+    {
+      "id": 15,
+      "page": "ansi-semantic.sh",
+      "title": "ansi-semantic.sh",
+      "heading": "Customizing colors",
+      "anchor": "customizing-colors",
+      "text": "Override before sourcing with ANSISEMANTIC environment variables: ANSISEMANTICWARN=\"${TEXTBOLD}${FGBRIGHTWHITE}${BGYELLOW}\" source \"/path/to/options.bash/ansi-semantic.sh\" WARN is now bold bright-white on yellow Or reassign after sourcing and re-evaluate: source \"/path/to/options.bash/ansi-semantic.sh\" SEMANTICOK=\"${TEXTBOLD}${FGBRIGHTYELLOW}\" eval \"$(ansi::semantic::define)\" OK is now bold bright yellow"
+    },
+    {
+      "id": 16,
+      "page": "ansi-semantic.sh",
+      "title": "ansi-semantic.sh",
+      "heading": "Functions",
+      "anchor": "functions",
+      "text": "Functions"
+    },
+    {
+      "id": 17,
+      "page": "ansi-semantic.sh",
+      "title": "ansi-semantic.sh",
+      "heading": "ansi::semantic::define [PREFIX]",
+      "anchor": "ansisemanticdefine-prefix",
+      "text": "Outputs eval-able shell code that defines semantic name variables. Each variable references its SEMANTIC counterpart. Without arguments, defines ERROR, WARN, INFO, OK. With a prefix, defines PREFIXERROR, etc. Define with custom prefix eval \"$(ansi::semantic::define \"APP\")\" ansi::out \"${APPERROR}Error${RESETALL}\""
+    },
+    {
+      "id": 18,
+      "page": "ansi-semantic.sh",
+      "title": "ansi-semantic.sh",
+      "heading": "Bootstrap integration",
+      "anchor": "bootstrap-integration",
+      "text": "Add to your bootstrap file after ansi.sh: . /.local/share/libs/scripts/ansi.sh . /.local/share/libs/scripts/ansi-semantic.sh Now ERROR, WARN, INFO, OK are available in all scripts"
+    },
+    {
+      "id": 19,
+      "page": "ansi-semantic.sh",
+      "title": "ansi-semantic.sh",
+      "heading": "Examples",
+      "anchor": "examples",
+      "text": "Examples"
+    },
+    {
+      "id": 20,
+      "page": "ansi-semantic.sh",
+      "title": "ansi-semantic.sh",
+      "heading": "Status messages",
+      "anchor": "status-messages",
+      "text": "source \"/path/to/options.bash/ansi-semantic.sh\" ansi::out \"${OK}Build succeeded${RESETALL}\" ansi::err \"${ERROR}Build failed${RESETALL}\" ansi::warn \"${WARN}Deprecated option${RESETALL}\" ansi::out \"${INFO}Retrying in 5s...${RESETALL}\""
+    },
+    {
+      "id": 21,
+      "page": "ansi-semantic.sh",
+      "title": "ansi-semantic.sh",
+      "heading": "Label + message pattern",
+      "anchor": "label--message-pattern",
+      "text": "ansi::out \"${ERROR} ERROR ${RESETALL} File not found: config.yaml\" ansi::out \"${WARN} WARN ${RESETALL} Using fallback defaults\" ansi::out \"${OK} DONE ${RESETALL} Deployed to production\""
+    },
+    {
+      "id": 22,
+      "page": "ansi-semantic.sh",
+      "title": "ansi-semantic.sh",
+      "heading": "Inline status",
+      "anchor": "inline-status",
+      "text": "ansi::out \"Tests: ${OK}PASSED${RESETALL} (42/42)\" ansi::out \"Tests: ${ERROR}FAILED${RESETALL} (3 errors)\""
+    },
+    {
+      "id": 23,
+      "page": "ansi.sh",
+      "title": "ansi.sh",
+      "heading": "ansi.sh",
+      "anchor": "ansish",
+      "text": "ANSI terminal control via raw escape sequences. This is the primary ANSI module — use it unless you specifically need tput-based terminal queries. Bash requirement: 4.0+ Dependencies: ansi-utils.sh (auto-loaded) Include guard: ansi::fg Mutually exclusive with: ansi-tput.sh — source only one."
+    },
+    {
+      "id": 24,
+      "page": "ansi.sh",
+      "title": "ansi.sh",
+      "heading": "Usage",
+      "anchor": "usage",
+      "text": "source \"/path/to/options.bash/ansi.sh\" ansi::out \"${RED}Error:${RESETALL} something went wrong\" ansi::out \"${BOLD}${GREEN}Success${RESETALL}\""
+    },
+    {
+      "id": 25,
+      "page": "ansi.sh",
+      "title": "ansi.sh",
+      "heading": "Simple command names",
+      "anchor": "simple-command-names",
+      "text": "On source, this module defines uppercase global variables for direct use: Colors (foreground shortcuts): BLACK, RED, GREEN, YELLOW, BLUE, MAGENTA, CYAN, WHITE, BRIGHTBLACK, BRIGHTRED, BRIGHTGREEN, BRIGHTYELLOW, BRIGHTBLUE, BRIGHTMAGENTA, BRIGHTCYAN, BRIGHTWHITE Prefixed colors: FGRED, FGGREEN, ..., FGBRIGHTRED, ..., BGRED, BGGREEN, ..., BGBRIGHTRED, ... Styles: BOLD, DIM, ITALIC, UNDERLINE, BLINK, REVERSE, HIDDEN, STRIKETHROUGH, RESETALL, RESETBOLD, RESETDIM, RESETITALIC, RESETUNDERLINE, etc. Prefixed styles: TEXTBOLD, TEXTDIM, TEXTITALIC, TEXTUNDERLINE, TEXTRESETALL, etc. Suppress: Set ANSINOSIMPLECOMMANDNAMES=1 before sourcing to skip these definitions, then optionally call eval \"$(ansi::aliassimplecommandnames)\" later or with a prefix."
+    },
+    {
+      "id": 26,
+      "page": "ansi.sh",
+      "title": "ansi.sh",
+      "heading": "Global data",
+      "anchor": "global-data",
+      "text": "Global data"
+    },
+    {
+      "id": 27,
+      "page": "ansi.sh",
+      "title": "ansi.sh",
+      "heading": "ansi_style_colors",
+      "anchor": "ansi_style_colors",
+      "text": "Associative array mapping color names to numeric codes: black=0, red=1, green=2, yellow=3, blue=4, magenta=5, cyan=6, white=7"
+    },
+    {
+      "id": 28,
+      "page": "ansi.sh",
+      "title": "ansi.sh",
+      "heading": "ansi_style_sgr_commands",
+      "anchor": "ansi_style_sgr_commands",
+      "text": "Associative array of all named escape sequences. Keys include: Text styles: textbold, textdim, textitalic, textunderline, textblink, textreverse, texthidden, textstrikethrough, textresetall, textoverline, textcurlyunderline, textdoubleunderline, etc. Default colors: fgdefault, bgdefault Named colors: fgred, fgbrightred, bggreen, bgbrightgreen, etc. Cursor movement: cursorup1, cursordown1, cursorleft1, cursorright1, cursornextline1, cursorprevline1, cursorcolumn1, cursorhome, cursorforward1, cursorbackward1 Cursor management: cursorsave, cursorrestore, cursorsavepos, cursorrestorepos, cursorgetpos, cursorshow, cursorhide Clear: cleareos, clearbos, clearscreen, clearscreenall, cleareol, clearbol, clearline Screen: screenscrollup1, screenscrolldown1, screensave, screenrestore, screenalton, screenaltoff, screenreportfocuson, screenreportfocusoff Miscellaneous: wrappingon, wrappingoff, bracketedpasteon, bracketedpasteoff, esc, cursordelete, cursorgoup1"
+    },
+    {
+      "id": 29,
+      "page": "ansi.sh",
+      "title": "ansi.sh",
+      "heading": "Functions",
+      "anchor": "functions",
+      "text": "Functions"
+    },
+    {
+      "id": 30,
+      "page": "ansi.sh",
+      "title": "ansi.sh",
+      "heading": "ansi::fg N",
+      "anchor": "ansifg-n",
+      "text": "Return a foreground color escape sequence by number: 0–7: standard colors 8–15: bright colors 16–255: extended 256-color palette echo -e \"$(ansi::fg 1)Red text$(ansi::get resetall)\""
+    },
+    {
+      "id": 31,
+      "page": "ansi.sh",
+      "title": "ansi.sh",
+      "heading": "ansi::bg N",
+      "anchor": "ansibg-n",
+      "text": "Return a background color escape sequence by number (same ranges as ansi::fg)."
+    },
+    {
+      "id": 32,
+      "page": "ansi.sh",
+      "title": "ansi.sh",
+      "heading": "ansi::fg_true R G B",
+      "anchor": "ansifg_true-r-g-b",
+      "text": "Return a 24-bit true color foreground sequence. echo -e \"$(ansi::fgtrue 0 128 255)Custom blue$(ansi::get resetall)\""
+    },
+    {
+      "id": 33,
+      "page": "ansi.sh",
+      "title": "ansi.sh",
+      "heading": "ansi::bg_true R G B",
+      "anchor": "ansibg_true-r-g-b",
+      "text": "Return a 24-bit true color background sequence."
+    },
+    {
+      "id": 34,
+      "page": "ansi.sh",
+      "title": "ansi.sh",
+      "heading": "ansi::decoration N",
+      "anchor": "ansidecoration-n",
+      "text": "Return a decoration (underline) color sequence using the 256-color palette."
+    },
+    {
+      "id": 35,
+      "page": "ansi.sh",
+      "title": "ansi.sh",
+      "heading": "ansi::decoration_true R G B",
+      "anchor": "ansidecoration_true-r-g-b",
+      "text": "Return a 24-bit true color decoration sequence."
+    },
+    {
+      "id": 36,
+      "page": "ansi.sh",
+      "title": "ansi.sh",
+      "heading": "ansi::get NAME",
+      "anchor": "ansiget-name",
+      "text": "Look up an escape sequence by name. Tries three lookups in order: Exact match in ansistylesgrcommands[NAME] ansistylesgrcommands[textNAME] ansistylesgrcommands[fgNAME] ansi::get \"bold\" # returns \\e[1m ansi::get \"red\" # returns \\e[31m (via fgred) ansi::get \"resetall\" # returns \\e[0m (via textresetall)"
+    },
+    {
+      "id": 37,
+      "page": "ansi.sh",
+      "title": "ansi.sh",
+      "heading": "ansi::sgr::make STYLE...",
+      "anchor": "ansisgrmake-style",
+      "text": "Compose multiple styles into a single SGR escape sequence by extracting and merging the numeric parameters. ansi::sgr::make bold italic red Output: \\e[1;3;31m Accepts named styles (via ansi::get), numeric codes, or raw escape sequences."
+    },
+    {
+      "id": 38,
+      "page": "ansi.sh",
+      "title": "ansi.sh",
+      "heading": "ansi::sgr::define_commands [PREFIX]",
+      "anchor": "ansisgrdefine_commands-prefix",
+      "text": "Output shell assignment statements for all named SGR commands. Used internally at source time."
+    },
+    {
+      "id": 39,
+      "page": "ansi.sh",
+      "title": "ansi.sh",
+      "heading": "ansi::alias_simple_command_names [PREFIX]",
+      "anchor": "ansialias_simple_command_names-prefix",
+      "text": "Output shell assignment statements for short color and style names. Called automatically unless ANSINOSIMPLECOMMANDNAMES=1."
+    },
+    {
+      "id": 40,
+      "page": "ansi.sh",
+      "title": "ansi.sh",
+      "heading": "Cursor movement",
+      "anchor": "cursor-movement",
+      "text": "Function Description --- --- ansi::cursor::pos ROW COL Move cursor to position ansi::cursor::up [N] Move up N lines (default 1) ansi::cursor::down [N] Move down N lines ansi::cursor::left [N] Move left N columns ansi::cursor::right [N] Move right N columns ansi::cursor::forward [N] Move forward N columns ansi::cursor::backward [N] Move backward N columns ansi::cursor::nextline [N] Move to beginning of Nth next line ansi::cursor::prevline [N] Move to beginning of Nth previous line ansi::cursor::column [N] Move to column N ansi::cursor::posalt ROW COL Move cursor (HVP variant)"
+    },
+    {
+      "id": 41,
+      "page": "ansi.sh",
+      "title": "ansi.sh",
+      "heading": "Screen scrolling",
+      "anchor": "screen-scrolling",
+      "text": "Function Description --- --- ansi::screen::scrollup [N] Scroll up N lines (default 1) ansi::screen::scrolldown [N] Scroll down N lines"
+    },
+    {
+      "id": 42,
+      "page": "ansi.sh",
+      "title": "ansi.sh",
+      "heading": "Hyperlinks",
+      "anchor": "hyperlinks",
+      "text": "Hyperlinks"
+    },
+    {
+      "id": 43,
+      "page": "ansi.sh",
+      "title": "ansi.sh",
+      "heading": "ansi::hyperlink URL [TEXT]",
+      "anchor": "ansihyperlink-url-text",
+      "text": "Create an OSC 8 hyperlink. If TEXT is omitted, the URL itself is used as the display text. ansi::out \"Visit $(ansi::hyperlink \"https://example.com\" \"Example\")\""
+    },
+    {
+      "id": 44,
+      "page": "ansi.sh",
+      "title": "ansi.sh",
+      "heading": "Examples",
+      "anchor": "examples",
+      "text": "Examples"
+    },
+    {
+      "id": 45,
+      "page": "ansi.sh",
+      "title": "ansi.sh",
+      "heading": "Basic colored output",
+      "anchor": "basic-colored-output",
+      "text": "source ansi.sh ansi::out \"${RED}Error:${RESETALL} file not found\" ansi::out \"${BOLD}${GREEN}✓${RESETALL} All tests passed\" ansi::out \"${DIM}(${ITALIC}skipping...${RESETITALIC})${RESETDIM}\""
+    },
+    {
+      "id": 46,
+      "page": "ansi.sh",
+      "title": "ansi.sh",
+      "heading": "Composing styles",
+      "anchor": "composing-styles",
+      "text": "Method 1: concatenate globals echo -e \"${BOLD}${UNDERLINE}${CYAN}Title${RESETALL}\" Method 2: ansi::make (returns combined sequence) header=\"$(ansi::make bold underline cyan)\" echo -e \"${header}Title$(ansi::get resetall)\" Method 3: ansi::sgr::make (single SGR sequence) echo -e \"$(ansi::sgr::make bold underline cyan)Title$(ansi::get resetall)\""
+    },
+    {
+      "id": 47,
+      "page": "ansi.sh",
+      "title": "ansi.sh",
+      "heading": "True color",
+      "anchor": "true-color",
+      "text": "echo -e \"$(ansi::fgtrue 255 165 0)Orange text$(ansi::get resetall)\" echo -e \"$(ansi::bgtrue 30 30 30) Dark background $(ansi::get resetall)\""
+    },
+    {
+      "id": 48,
+      "page": "ansi‐tput.sh",
+      "title": "ansi-tput.sh",
+      "heading": "ansi-tput.sh",
+      "anchor": "ansi-tputsh",
+      "text": "Alternative ANSI terminal control via tput. Use this when you need terminal-database-aware sequences or query terminal capabilities (dimensions, color count). For most use cases, ansi.sh is preferred. Bash requirement: 4.3+ Dependencies: ansi-utils.sh (auto-loaded) Include guard: ansi::fg Mutually exclusive with: ansi.sh — source only one."
+    },
+    {
+      "id": 49,
+      "page": "ansi‐tput.sh",
+      "title": "ansi-tput.sh",
+      "heading": "Usage",
+      "anchor": "usage",
+      "text": "source \"/path/to/options.bash/ansi-tput.sh\" echo \"${RED}Red text${RESETALL}\" ansi::out \"Terminal: $(ansi::terminal::name)\" echo \"Size: $(ansi::screen::cols)x$(ansi::screen::lines)\""
+    },
+    {
+      "id": 50,
+      "page": "ansi‐tput.sh",
+      "title": "ansi-tput.sh",
+      "heading": "Simple command names",
+      "anchor": "simple-command-names",
+      "text": "Like ansi.sh, this module defines uppercase globals on source: Colors: BLACK, RED, GREEN, ..., BRIGHTBLACK, BRIGHTRED, ... Prefixed colors: FGRED, BGGREEN, FGBRIGHTCYAN, ... Styles: BOLD, DIM, ITALIC, UNDERLINE, BLINK, REVERSE, HIDDEN, STRIKE, STANDOUT, RESET, RESETALL, RESETBOLD, ... Special: FGBGRESET — reset both foreground and background colors. Suppress with ANSINOSIMPLECOMMANDNAMES=1 before sourcing."
+    },
+    {
+      "id": 51,
+      "page": "ansi‐tput.sh",
+      "title": "ansi-tput.sh",
+      "heading": "Global data",
+      "anchor": "global-data",
+      "text": "Global data"
+    },
+    {
+      "id": 52,
+      "page": "ansi‐tput.sh",
+      "title": "ansi-tput.sh",
+      "heading": "ansi_tput_colors",
+      "anchor": "ansi_tput_colors",
+      "text": "Associative array mapping color names to numbers (same as ansi.sh): black=0, red=1, green=2, yellow=3, blue=4, magenta=5, cyan=6, white=7"
+    },
+    {
+      "id": 53,
+      "page": "ansi‐tput.sh",
+      "title": "ansi-tput.sh",
+      "heading": "ansi_tput_text_styles",
+      "anchor": "ansi_tput_text_styles",
+      "text": "Indexed array of recognized text style names: bold dim italic underline blink reverse hidden strike standout resetbold resetdim resetitalic resetunderline resetblink resetreverse resethidden resetstrike resetstandout reset"
+    },
+    {
+      "id": 54,
+      "page": "ansi‐tput.sh",
+      "title": "ansi-tput.sh",
+      "heading": "ansi_tput_controls",
+      "anchor": "ansi_tput_controls",
+      "text": "Associative array mapping control names to tput capability names. Includes cursor operations, screen operations, clear operations, and text styles."
+    },
+    {
+      "id": 55,
+      "page": "ansi‐tput.sh",
+      "title": "ansi-tput.sh",
+      "heading": "ansi_tput_longname",
+      "anchor": "ansi_tput_longname",
+      "text": "Terminal long name (cached at source time)."
+    },
+    {
+      "id": 56,
+      "page": "ansi‐tput.sh",
+      "title": "ansi-tput.sh",
+      "heading": "Core API (shared with ansi.sh)",
+      "anchor": "core-api-shared-with-ansish",
+      "text": "These functions have the same signatures as their ansi.sh counterparts: Function Description --- --- ansi::fg N Set foreground color ansi::bg N Set background color ansi::get NAME Look up escape sequence by name ansi::make STYLE... Compose styles (inherited from ansi-utils.sh) ansi::aliassimplecommandnames [PREFIX] Define short global names"
+    },
+    {
+      "id": 57,
+      "page": "ansi‐tput.sh",
+      "title": "ansi-tput.sh",
+      "heading": "ansi::get NAME (tput variant)",
+      "anchor": "ansiget-name-tput-variant",
+      "text": "Looks up in order: ${NAME^^} as a shell variable TEXT${NAME^^} FG${NAME^^}"
+    },
+    {
+      "id": 58,
+      "page": "ansi‐tput.sh",
+      "title": "ansi-tput.sh",
+      "heading": "Additional functions",
+      "anchor": "additional-functions",
+      "text": "Additional functions"
+    },
+    {
+      "id": 59,
+      "page": "ansi‐tput.sh",
+      "title": "ansi-tput.sh",
+      "heading": "ansi::tput::sgr BOOL...",
+      "anchor": "ansitputsgr-bool",
+      "text": "Raw tput sgr call. Nine boolean arguments controlling: standout, underline, reverse, blink, dim, bold, invis, protect, altcharset. ansi::tput::sgr 0 0 0 0 0 1 0 0 0 # bold only"
+    },
+    {
+      "id": 60,
+      "page": "ansi‐tput.sh",
+      "title": "ansi-tput.sh",
+      "heading": "Cursor functions",
+      "anchor": "cursor-functions",
+      "text": "Function Description --- --- ansi::cursor::pos ROW COL Move cursor to position ansi::cursor::left N Move left N columns ansi::cursor::right N Move right N columns ansi::cursor::insert N Insert N blank characters ansi::cursor::insertlines N Insert N blank lines"
+    },
+    {
+      "id": 61,
+      "page": "ansi‐tput.sh",
+      "title": "ansi-tput.sh",
+      "heading": "Terminal query functions",
+      "anchor": "terminal-query-functions",
+      "text": "Function Description --- --- ansi::screen::lines Number of terminal rows ansi::screen::cols Number of terminal columns ansi::screen::colors Number of supported colors ansi::terminal::name Terminal long name echo \"Terminal: $(ansi::terminal::name)\" echo \"Size: $(ansi::screen::cols) x $(ansi::screen::lines)\" echo \"Colors: $(ansi::screen::colors)\""
+    },
+    {
+      "id": 62,
+      "page": "ansi‐tput.sh",
+      "title": "ansi-tput.sh",
+      "heading": "Internal functions",
+      "anchor": "internal-functions",
+      "text": "Internal functions"
+    },
+    {
+      "id": 63,
+      "page": "ansi‐tput.sh",
+      "title": "ansi-tput.sh",
+      "heading": "ansi::tput::collect_codes ASSOC_ARRAY [PREFIX]",
+      "anchor": "ansitputcollect_codes-assoc_array-prefix",
+      "text": "Batch-query tput for all entries in an associative array using tput -S. Used internally to populate globals efficiently at source time. Falls back to individual tput calls if batch mode fails."
+    },
+    {
+      "id": 64,
+      "page": "ansi‐tput.sh",
+      "title": "ansi-tput.sh",
+      "heading": "ansi::tput::define_colors [PREFIX]",
+      "anchor": "ansitputdefine_colors-prefix",
+      "text": "Output shell assignments for all color variables."
+    },
+    {
+      "id": 65,
+      "page": "ansi‐tput.sh",
+      "title": "ansi-tput.sh",
+      "heading": "ansi::tput::define_controls [PREFIX]",
+      "anchor": "ansitputdefine_controls-prefix",
+      "text": "Output shell assignments for all control/style variables."
+    },
+    {
+      "id": 66,
+      "page": "ansi‐tput.sh",
+      "title": "ansi-tput.sh",
+      "heading": "ansi::tput::alias_simple_color_names [PREFIX]",
+      "anchor": "ansitputalias_simple_color_names-prefix",
+      "text": "Output short color name assignments (e.g., RED=\"${FGRED}\")."
+    },
+    {
+      "id": 67,
+      "page": "ansi‐tput.sh",
+      "title": "ansi-tput.sh",
+      "heading": "ansi::tput::alias_simple_style_names [PREFIX]",
+      "anchor": "ansitputalias_simple_style_names-prefix",
+      "text": "Output short style name assignments (e.g., BOLD=\"${TEXTBOLD}\")."
+    },
+    {
+      "id": 68,
+      "page": "ansi‐tput.sh",
+      "title": "ansi-tput.sh",
+      "heading": "When to use ansi-tput.sh vs ansi.sh",
+      "anchor": "when-to-use-ansi-tputsh-vs-ansish",
+      "text": "ansi.sh ansi-tput.sh --- --- --- Approach Raw escape sequences Terminal database queries Bash version 4.0+ 4.3+ True color ansi::fgtrue / ansi::bgtrue Via ansi::fg::true / ansi::bg::true (from ansi-utils.sh) Terminal queries Not available ansi::screen::lines, ::cols, ::colors, ansi::terminal::name Hyperlinks ansi::hyperlink Not available Portability Works everywhere with VT100+ Depends on terminfo database Performance Faster (no subprocess for tput) Slower at source time (tput queries) Use ansi.sh unless you need terminal dimension queries or must respect the terminfo database."
+    },
+    {
+      "id": 69,
+      "page": "ansi‐utils.sh",
+      "title": "ansi-utils.sh",
+      "heading": "ansi-utils.sh",
+      "anchor": "ansi-utilssh",
+      "text": "Shared ANSI utilities used by both ansi.sh and ansi-tput.sh. Provides color math, escape-code stripping, style composition, and terminal-aware output helpers. You typically do not need to source this module directly — it is loaded automatically by ansi.sh or ansi-tput.sh. Bash requirement: 4.0+ Include guard: ansi::out"
+    },
+    {
+      "id": 70,
+      "page": "ansi‐utils.sh",
+      "title": "ansi-utils.sh",
+      "heading": "Usage",
+      "anchor": "usage",
+      "text": "Usually loaded automatically via ansi.sh or ansi-tput.sh source \"/path/to/options.bash/ansi-utils.sh\""
+    },
+    {
+      "id": 71,
+      "page": "ansi‐utils.sh",
+      "title": "ansi-utils.sh",
+      "heading": "Color math functions",
+      "anchor": "color-math-functions",
+      "text": "Color math functions"
+    },
+    {
+      "id": 72,
+      "page": "ansi‐utils.sh",
+      "title": "ansi-utils.sh",
+      "heading": "ansi::color::rgb R G B",
+      "anchor": "ansicolorrgb-r-g-b",
+      "text": "Compute a 3-bit color code from RGB component flags. Each argument is treated as a boolean: 0 means off, non-zero means on. ansi::color::rgb 1 0 0 # 1 (red) ansi::color::rgb 1 1 0 # 3 (yellow) ansi::color::rgb 1 1 1 # 7 (white)"
+    },
+    {
+      "id": 73,
+      "page": "ansi‐utils.sh",
+      "title": "ansi-utils.sh",
+      "heading": "ansi::color::make_bright CODE",
+      "anchor": "ansicolormake_bright-code",
+      "text": "Add 8 to a color code to get its bright variant. ansi::color::makebright 1 # 9 (bright red)"
+    },
+    {
+      "id": 74,
+      "page": "ansi‐utils.sh",
+      "title": "ansi-utils.sh",
+      "heading": "ansi::color::true R G B",
+      "anchor": "ansicolortrue-r-g-b",
+      "text": "Convert RGB values (0–255 each) to a 256-color palette code (16–231). ansi::color::true 255 128 0 # maps to a 256-color code"
+    },
+    {
+      "id": 75,
+      "page": "ansi‐utils.sh",
+      "title": "ansi-utils.sh",
+      "heading": "ansi::color::grey INTENSITY",
+      "anchor": "ansicolorgrey-intensity",
+      "text": "Convert a greyscale intensity (0–255) to a 256-color greyscale code (232–255). ansi::color::grey 128 # maps to a greyscale code"
+    },
+    {
+      "id": 76,
+      "page": "ansi‐utils.sh",
+      "title": "ansi-utils.sh",
+      "heading": "Convenience color functions",
+      "anchor": "convenience-color-functions",
+      "text": "These combine color math with ansi::fg / ansi::bg from the loaded ANSI module: Function Description --- --- ansi::fg::rgb R G B Foreground from 3-bit RGB flags ansi::fg::brightrgb R G B Bright foreground from 3-bit RGB flags ansi::fg::true R G B Foreground from 256-color RGB ansi::fg::grey INTENSITY Foreground greyscale ansi::bg::rgb R G B Background from 3-bit RGB flags ansi::bg::brightrgb R G B Bright background from 3-bit RGB flags ansi::bg::true R G B Background from 256-color RGB ansi::bg::grey INTENSITY Background greyscale"
+    },
+    {
+      "id": 77,
+      "page": "ansi‐utils.sh",
+      "title": "ansi-utils.sh",
+      "heading": "Escape code utilities",
+      "anchor": "escape-code-utilities",
+      "text": "Escape code utilities"
+    },
+    {
+      "id": 78,
+      "page": "ansi‐utils.sh",
+      "title": "ansi-utils.sh",
+      "heading": "ansi::extract_sgr_commands CODE",
+      "anchor": "ansiextract_sgr_commands-code",
+      "text": "Extract the numeric SGR parameters from an ANSI escape sequence. Handles various escape formats (\\e[, \\033[, \\x1B[, raw ESC). ansi::extractsgrcommands $'\\e[1;31m' Output: 1;31 Returns 1 and prints an error to stderr if the input is not a valid SGR sequence."
+    },
+    {
+      "id": 79,
+      "page": "ansi‐utils.sh",
+      "title": "ansi-utils.sh",
+      "heading": "ansi::make STYLE...",
+      "anchor": "ansimake-style",
+      "text": "Compose multiple named styles, numeric codes, or raw escape sequences into a single combined sequence. Each argument is resolved in order: Named style → looked up via ansi::get. Numeric string → wrapped as \\e[N;m. Otherwise → used as-is (assumed to be a raw escape sequence). ansi::make bold italic cyan Output: combined escape sequence for bold + italic + cyan ansi::make bold \"$(ansi::fgtrue 0 128 64)\" \"$(ansi::bgtrue 255 255 128)\" Output: combined true-color sequence"
+    },
+    {
+      "id": 80,
+      "page": "ansi‐utils.sh",
+      "title": "ansi-utils.sh",
+      "heading": "ansi::strip STRING",
+      "anchor": "ansistrip-string",
+      "text": "Remove all ANSI escape codes from a string using sed. ansi::strip \"${RED}hello${RESETALL}\" Output: hello"
+    },
+    {
+      "id": 81,
+      "page": "ansi‐utils.sh",
+      "title": "ansi-utils.sh",
+      "heading": "ansi::length STRING",
+      "anchor": "ansilength-string",
+      "text": "Return the visible length of a string after stripping ANSI codes. ansi::length \"${RED}hello${RESETALL}\" Output: 5"
+    },
+    {
+      "id": 82,
+      "page": "ansi‐utils.sh",
+      "title": "ansi-utils.sh",
+      "heading": "Output functions",
+      "anchor": "output-functions",
+      "text": "Output functions"
+    },
+    {
+      "id": 83,
+      "page": "ansi‐utils.sh",
+      "title": "ansi-utils.sh",
+      "heading": "ansi::out ARGS...",
+      "anchor": "ansiout-args",
+      "text": "Terminal-aware echo -e. Strips ANSI codes when stdout is not a terminal. ansi::out \"${BOLD}${GREEN}Done${RESETALL}\" Terminal: bold green \"Done\" Piped: \"Done\" Returns 0."
+    },
+    {
+      "id": 84,
+      "page": "ansi‐utils.sh",
+      "title": "ansi-utils.sh",
+      "heading": "ansi::warn ARGS...",
+      "anchor": "ansiwarn-args",
+      "text": "Terminal-aware echo -e to stderr. Strips ANSI codes when stderr is not a terminal. Returns 0 — safe to use under set -e when you need to print a warning without terminating. ansi::warn \"${YELLOW}Warning:${RESETALL} retrying in 5s\""
+    },
+    {
+      "id": 85,
+      "page": "ansi‐utils.sh",
+      "title": "ansi-utils.sh",
+      "heading": "ansi::err ARGS...",
+      "anchor": "ansierr-args",
+      "text": "Terminal-aware echo -e to stderr. Strips ANSI codes when stderr is not a terminal. Always returns 1. ansi::err \"${RED}Error${RESETALL}\" || true"
+    },
+    {
+      "id": 86,
+      "page": "ansi‐utils.sh",
+      "title": "ansi-utils.sh",
+      "heading": "ansi::prompt ARGS...",
+      "anchor": "ansiprompt-args",
+      "text": "Like ansi::out but without a trailing newline (echo -en). Useful for interactive prompts. ansi::prompt \"${BOLD}Enter name: ${RESETALL}\" read -r name Returns 0."
+    },
+    {
+      "id": 87,
+      "page": "args.sh",
+      "title": "args.sh",
+      "heading": "args.sh",
+      "anchor": "argssh",
+      "text": "CLI option and command parsing via getopt. Defines your program's options, commands, and their arguments, then parses \"$@\" into structured data. Bash requirement: 4.0+ External requirement: getopt (enhanced version, passes getopt --test) Dependencies: none Include guard: args::program"
+    },
+    {
+      "id": 88,
+      "page": "args.sh",
+      "title": "args.sh",
+      "heading": "Usage",
+      "anchor": "usage",
+      "text": "source \"/path/to/options.bash/args.sh\" args::program \"my-tool\" \"1.0.0\" \"A useful tool\" args::option \"-v, --version\" \"Show version\" args::option \"-h, --help\" \"Show help\" args::option \"--output, -o\" \"Output file\" \"file\" args::option \"-n\" \"Dry run\" args::option \"build\" \"Build the project\" args::option \"test\" \"Run tests\" \"suite\" args::parse \"$@\""
+    },
+    {
+      "id": 89,
+      "page": "args.sh",
+      "title": "args.sh",
+      "heading": "Setup functions",
+      "anchor": "setup-functions",
+      "text": "Setup functions"
+    },
+    {
+      "id": 90,
+      "page": "args.sh",
+      "title": "args.sh",
+      "heading": "args::program NAME VERSION [DESCRIPTION] [URL]",
+      "anchor": "argsprogram-name-version-description-url",
+      "text": "Set program metadata. Called once before defining options. args::program \"deploy\" \"2.0.0\" \"Deploy to servers\" \"https://example.com/deploy\""
+    },
+    {
+      "id": 91,
+      "page": "args.sh",
+      "title": "args.sh",
+      "heading": "args::option NAMES DESCRIPTION [ARG_NAME] [OPTIONAL]",
+      "anchor": "argsoption-names-description-arg_name-optional",
+      "text": "Register an option or command. NAMES — comma and/or space-separated list of names: Names starting with -- are long options. Names starting with - (single character after dash) are short options. Bare words (no leading dash) are commands. DESCRIPTION — help text (may contain \\n for multi-line). ARGNAME — if non-empty, the option/command takes an argument. The string is used as the argument's display name in help. OPTIONAL — if non-empty, the argument is optional (only meaningful when ARGNAME is set). Simple flag args::option \"-n, --dry-run\" \"Preview without executing\" Option with required argument args::option \"--env, -e\" \"Target environment\" \"name\" Option with optional argument args::option \"--color\" \"Color output\" \"when\" optional Short option with required argument args::option \"-o\" \"Output file\" \"path\" Command args::option \"build\" \"Build the project\" Command with argument args::option \"deploy, d\" \"Deploy to server\" \"target\" Multi-line description args::option \"--verbose\" \"Enable verbose output\\nShows detailed progress\""
+    },
+    {
+      "id": 92,
+      "page": "args.sh",
+      "title": "args.sh",
+      "heading": "args::immediate OPTIONS...",
+      "anchor": "argsimmediate-options",
+      "text": "Add options to the immediate-option list. Immediate options trigger their handler function right after parsing and before returning control. Default immediate options: -h, --help, -v, --version, --bash-completion. args::immediate \"--license\" Now --license will trigger args::option::license if defined"
+    },
+    {
+      "id": 93,
+      "page": "args.sh",
+      "title": "args.sh",
+      "heading": "args::on_options FUNCTION",
+      "anchor": "argson_options-function",
+      "text": "Register a function to be called after options are extracted but before immediate options are dispatched. Hooks run in registration order. mypredispatch() { echo \"Options parsed\" } args::onoptions mypredispatch Used by args-completion.sh for auto-registration of completion scripts. Since immediate options (-h, --bash-completion) call exit, this is the only hook that fires in those cases."
+    },
+    {
+      "id": 94,
+      "page": "args.sh",
+      "title": "args.sh",
+      "heading": "args::on_parse FUNCTION",
+      "anchor": "argson_parse-function",
+      "text": "Register a function to be called after every successful args::parse. Hooks run in registration order, after all option processing and command validation. Does not fire when immediate options exit early. mypostparse() { echo \"Parse complete: command=$argscommand\" } args::onparse mypostparse"
+    },
+    {
+      "id": 95,
+      "page": "args.sh",
+      "title": "args.sh",
+      "heading": "args::try_help",
+      "anchor": "argstry_help",
+      "text": "Print a \"try --help\" hint. Used internally by error handlers. Checks for --help, then -h, then falls back to the program URL."
+    },
+    {
+      "id": 96,
+      "page": "args.sh",
+      "title": "args.sh",
+      "heading": "Parsing",
+      "anchor": "parsing",
+      "text": "Parsing"
+    },
+    {
+      "id": 97,
+      "page": "args.sh",
+      "title": "args.sh",
+      "heading": "args::parse \"$@\"",
+      "anchor": "argsparse-",
+      "text": "Parse command-line arguments. Must be called after all args::option registrations. Internally: Builds getopt option strings from registered options. Calls getopt to normalize the arguments. Iterates parsed arguments, populating argsoptions. Calls registered args::onoptions hooks. Handles immediate options (calls args::option::NAME functions, which typically exit). Validates commands if any were registered. Calls registered args::onparse hooks."
+    },
+    {
+      "id": 98,
+      "page": "args.sh",
+      "title": "args.sh",
+      "heading": "Result globals",
+      "anchor": "result-globals",
+      "text": "After args::parse, these globals contain the results:"
+    },
+    {
+      "id": 99,
+      "page": "args.sh",
+      "title": "args.sh",
+      "heading": "args_options",
+      "anchor": "args_options",
+      "text": "Associative array keyed by the primary option name (first name in the NAMES list). The value is the option's argument, or empty string for flags. args::parse \"$@\" Check if an option was provided if [[ -v argsoptions[\"--output\"] ]]; then echo \"Output: ${argsoptions[\"--output\"]}\" fi Shorthand via nameref declare -n opt=argsoptions if [[ -v opt[\"--dry-run\"] ]]; then echo \"Dry run mode\" fi"
+    },
+    {
+      "id": 100,
+      "page": "args.sh",
+      "title": "args.sh",
+      "heading": "args_command",
+      "anchor": "args_command",
+      "text": "The matched command name (primary name). Empty if no command was matched. case \"$argscommand\" in build) dobuild ;; test) dotest ;; esac"
+    },
+    {
+      "id": 101,
+      "page": "args.sh",
+      "title": "args.sh",
+      "heading": "args_cleaned",
+      "anchor": "args_cleaned",
+      "text": "Array of remaining positional arguments after options and commands are consumed. Iterate over remaining arguments for arg in \"${argscleaned[@]}\"; do echo \"Arg: $arg\" done Check if any remain if [[ \"${#argscleaned[@]}\" -gt 0 ]]; then echo \"Has positional arguments\" fi"
+    },
+    {
+      "id": 102,
+      "page": "args.sh",
+      "title": "args.sh",
+      "heading": "Configuration globals",
+      "anchor": "configuration-globals",
+      "text": "Set these after args::program and before args::parse: Variable Default Description --- --- --- argsprogramdefaultcommand \"\" Default command when none is given. Makes command optional. Help screen annotates it with (default). argsprogramhelpstyle \"grid\" Help layout: \"grid\" (side-by-side) or \"list\" (stacked) argsprogramusage \"\" Custom usage text (overrides auto-generated) argsprogramheader \"\" Text between description and usage section argsprogramfooter \"\" Text at end of help (overrides URL-based footer) argsprogramdefaultcommand=\"edit\" # \"edit\" if no command given argsprogramhelpstyle=\"list\" # description below option name Custom usage (use box::make for multi-line) source box.sh argsprogramusage=\"$(box::make \\ \"my-tool [options] build [target]\" \\ \"my-tool [options] test [suite]\")\""
+    },
+    {
+      "id": 103,
+      "page": "args.sh",
+      "title": "args.sh",
+      "heading": "Error hooks",
+      "anchor": "error-hooks",
+      "text": "Define these functions to customize error messages. If not defined, a default message is printed followed by args::tryhelp. Hook Called when --- --- args::error::getopt getopt fails to parse args::error::unknownoption OPTION Unrecognized option args::error::nocommand Required command missing args::error::unknowncommand COMMAND Unrecognized command args::error::invalidshortoption NAME Malformed short option in definition args::error::invalidlongoption NAME Malformed long option in definition args::error::unknowncommand() { ansi::err \"${RED}Unknown command: $1${RESETALL}\" args::tryhelp }"
+    },
+    {
+      "id": 104,
+      "page": "args.sh",
+      "title": "args.sh",
+      "heading": "Complete example",
+      "anchor": "complete-example",
+      "text": "#!/usr/bin/env bash set -euo pipefail LIBDIR=\"$(dirname \"$(realpath \"$0\")\")/../lib/options.bash\" source \"${LIBDIR}/args.sh\" source \"${LIBDIR}/args-help.sh\" source \"${LIBDIR}/args-version.sh\" args::program \"deploy\" \"2.0.0\" \"Deploy application to servers\" args::option \"-v, --version\" \"Show version\" args::option \"-h, --help\" \"Show help\" args::option \"-n, --dry-run\" \"Preview without executing\" args::option \"--env, -e\" \"Target environment\" \"name\" args::option \"--timeout, -t\" \"Timeout in seconds\" \"secs\" args::option \"start\" \"Start the deployment\" args::option \"stop\" \"Stop the deployment\" args::option \"status\" \"Check deployment status\" args::parse \"$@\" declare -n opt=argsoptions env=\"${opt[\"--env\"]:-production}\" timeout=\"${opt[\"--timeout\"]:-30}\" case \"$argscommand\" in start) echo \"Deploying to ${env} (timeout: ${timeout}s)...\" if [[ -v opt[\"--dry-run\"] ]]; then echo \"(dry run — no changes made)\" fi ;; stop) echo \"Stopping deployment on ${env}...\" ;; status) echo \"Checking status on ${env}...\" ;; esac"
+    },
+    {
+      "id": 105,
+      "page": "args‐completion.sh",
+      "title": "args-completion.sh",
+      "heading": "args-completion.sh",
+      "anchor": "args-completionsh",
+      "text": "Generates bash completion scripts from args.sh registration data. Bash requirement: 4.0+ Dependencies: args.sh Include guard: args::option::completion"
+    },
+    {
+      "id": 106,
+      "page": "args‐completion.sh",
+      "title": "args-completion.sh",
+      "heading": "Usage",
+      "anchor": "usage",
+      "text": "source \"/path/to/options.bash/args.sh\" source \"/path/to/options.bash/args-completion.sh\" args::program \"my-tool\" \"1.0.0\" \"Does useful things\" args::option \"--output, -o\" \"Output file\" \"file\" args::option \"build\" \"Build the project\" args::option \"test, t\" \"Run tests\" args::option \"--bash-completion\" \"Output bash completion script\" args::option \"-v, --version\" \"Show version\" args::option \"-h, --help\" \"Show help\" args::parse \"$@\" --bash-completion triggers args::option::completion automatically Generate the completion script: $ my-tool --bash-completion options.bash-completion v1 Bash completion for my-tool completemytool() { ... } complete -o bashdefault -o default -F completemytool my-tool"
+    },
+    {
+      "id": 107,
+      "page": "args‐completion.sh",
+      "title": "args-completion.sh",
+      "heading": "Functions",
+      "anchor": "functions",
+      "text": "Functions"
+    },
+    {
+      "id": 108,
+      "page": "args‐completion.sh",
+      "title": "args-completion.sh",
+      "heading": "args::option::completion",
+      "anchor": "argsoptioncompletion",
+      "text": "Immediate option handler for --bash-completion. Calls args::completion::generate and exits with code 0."
+    },
+    {
+      "id": 109,
+      "page": "args‐completion.sh",
+      "title": "args-completion.sh",
+      "heading": "args::completion::generate",
+      "anchor": "argscompletiongenerate",
+      "text": "Generate a bash completion script and print it to stdout. Reads registered options and commands from args.sh globals. The generated script contains: A format version signature (# options.bash-completion v ) A completion function complete () with: Option completion when the current word starts with - Command completion when no command has been typed yet Option argument awareness (file completion after options that take arguments) File completion as the default fallback A complete -o bashdefault -o default -F registration Program names with special characters are sanitized for function names: my-tool becomes completemytool."
+    },
+    {
+      "id": 110,
+      "page": "args‐completion.sh",
+      "title": "args-completion.sh",
+      "heading": "args::completion::register",
+      "anchor": "argscompletionregister",
+      "text": "Write the completion script to /.local/share/bash-completion/completions/ . This leverages bash-completion's lazy loading (2.0+): files in that directory are loaded on demand, keyed by command name. Behavior: Skips the write if the completion file has the current format version and is newer than the tool script. Regenerates if the format version in the file differs from the current version (handles library-only updates). Creates the directory if needed. Fails silently (returns 0) if the directory is not writable."
+    },
+    {
+      "id": 111,
+      "page": "args‐completion.sh",
+      "title": "args-completion.sh",
+      "heading": "Auto-registration",
+      "anchor": "auto-registration",
+      "text": "When args-completion.sh is sourced, it registers an args::onoptions hook that calls args::completion::register before immediate option dispatch. This ensures registration happens even when immediate options like -h or --bash-completion exit early. Only tools that declared --bash-completion as an option are affected. The overhead is negligible — a single timestamp comparison on each invocation. Edge cases: Immediate options (--help, --version, --bash-completion) call exit after the args::onoptions hook runs, so registration still happens. Parse errors also call exit. Registration is not reached. First run — completion file does not exist. register creates it. Tool updated — tool script is newer than completion file. register regenerates it. Library updated — format version in file differs from current. register regenerates it."
+    },
+    {
+      "id": 112,
+      "page": "args‐completion.sh",
+      "title": "args-completion.sh",
+      "heading": "Explicit opt-in",
+      "anchor": "explicit-opt-in",
+      "text": "This module follows the same pattern as args-help.sh and args-version.sh: it provides the handler function, but each tool must explicitly declare the option: args::option \"--bash-completion\" \"Output bash completion script\" Tools that don't declare it are unaffected — the hook checks for the option's presence before attempting registration."
+    },
+    {
+      "id": 113,
+      "page": "args‐completion.sh",
+      "title": "args-completion.sh",
+      "heading": "Manual registration",
+      "anchor": "manual-registration",
+      "text": "For users who prefer explicit control: Option A: eval into current shell eval \"$(my-tool --bash-completion)\" Option B: write to lazy-load directory my-tool --bash-completion > /.local/share/bash-completion/completions/my-tool Option C: write to system-wide directory sudo my-tool --bash-completion > /etc/bashcompletion.d/my-tool"
+    },
+    {
+      "id": 114,
+      "page": "args‐completion.sh",
+      "title": "args-completion.sh",
+      "heading": "Shell reload",
+      "anchor": "shell-reload",
+      "text": "Bash-completion lazy loading reads completion files from /.local/share/bash-completion/completions/ when you first press Tab for a command. If the completion file was just created (first run of the tool), you need to reload your shell (or start a new terminal) before completions take effect: exec bash Subsequent updates to the completion file are picked up automatically on next Tab press."
+    },
+    {
+      "id": 115,
+      "page": "args‐completion.sh",
+      "title": "args-completion.sh",
+      "heading": "Format versioning",
+      "anchor": "format-versioning",
+      "text": "Generated files start with # options.bash-completion v . The register function reads this line and regenerates if the version differs. This ensures stale completion files are updated when the library changes format, even if the tool script itself hasn't been modified. To find all completion files generated by this module: grep -rl 'options.bash-completion v' /.local/share/bash-completion/completions/"
+    },
+    {
+      "id": 116,
+      "page": "args‐completion.sh",
+      "title": "args-completion.sh",
+      "heading": "Bootstrap pattern",
+      "anchor": "bootstrap-pattern",
+      "text": "In the bootstrap file, add args-completion.sh after the other modules: . /.local/share/libs/scripts/args.sh . /.local/share/libs/scripts/args-version.sh . /.local/share/libs/scripts/args-help.sh . /.local/share/libs/scripts/args-completion.sh This registers the args::onoptions hook once. All tools sourcing the bootstrap that declare --bash-completion get auto-registration transparently."
+    },
+    {
+      "id": 117,
+      "page": "args‐help.sh",
+      "title": "args-help.sh",
+      "heading": "args-help.sh",
+      "anchor": "args-helpsh",
+      "text": "Auto-generated colored help screen from args.sh option definitions. Provides the args::option::help handler triggered by -h / --help. Bash requirement: 4.0+ Dependencies: ansi.sh, string.sh, box.sh (auto-loaded) Include guard: args::option::help"
+    },
+    {
+      "id": 118,
+      "page": "args‐help.sh",
+      "title": "args-help.sh",
+      "heading": "Usage",
+      "anchor": "usage",
+      "text": "source \"/path/to/options.bash/args.sh\" source \"/path/to/options.bash/args-help.sh\" args::program \"my-tool\" \"1.0.0\" \"Does useful things\" args::option \"-h, --help\" \"Show help\" args::option \"--output, -o\" \"Output file\" \"file\" args::option \"build\" \"Build the project\" args::parse \"$@\" -h or --help triggers args::option::help automatically"
+    },
+    {
+      "id": 119,
+      "page": "args‐help.sh",
+      "title": "args-help.sh",
+      "heading": "Functions",
+      "anchor": "functions",
+      "text": "Functions"
+    },
+    {
+      "id": 120,
+      "page": "args‐help.sh",
+      "title": "args-help.sh",
+      "heading": "args::option::help",
+      "anchor": "argsoptionhelp",
+      "text": "Print a formatted, colored help screen and exit with code 0. This function is triggered automatically when -h or --help is parsed as an immediate option. The help screen includes: Header line: program name (bold cyan), version (cyan), description. Custom header: argsprogramheader if set. Usage: auto-generated or custom (argsprogramusage). Options section: all registered options with descriptions. Commands section: all registered commands with descriptions. The default command (if argsprogramdefaultcommand is set) is annotated with (default). Footer: argsprogramfooter or URL if set."
+    },
+    {
+      "id": 121,
+      "page": "args‐help.sh",
+      "title": "args-help.sh",
+      "heading": "args::option::h",
+      "anchor": "argsoptionh",
+      "text": "Alias for args::option::help."
+    },
+    {
+      "id": 122,
+      "page": "args‐help.sh",
+      "title": "args-help.sh",
+      "heading": "args_help_format_option OPTION HAS_ARG ARG_OPTIONAL",
+      "anchor": "args_help_format_option-option-has_arg-arg_optional",
+      "text": "Internal function that formats a single option for display. Handles: Flags (no argument): shown as --flag. Required argument: shown as --option= (long) or -o (short). Optional argument: shown as --option[=arg] (long) or -o[arg] (short)."
+    },
+    {
+      "id": 123,
+      "page": "args‐help.sh",
+      "title": "args-help.sh",
+      "heading": "Help layout styles",
+      "anchor": "help-layout-styles",
+      "text": "Set argsprogramhelpstyle before calling args::parse:"
+    },
+    {
+      "id": 124,
+      "page": "args‐help.sh",
+      "title": "args-help.sh",
+      "heading": "Grid style (default)",
+      "anchor": "grid-style-default",
+      "text": "Options and descriptions side-by-side with 4-space gap: Options: -h, --help Show help -o, --output= Output file -n, --dry-run Preview without executing Commands: build Build the project test Run tests Multi-line descriptions use box::stacklr for alignment."
+    },
+    {
+      "id": 125,
+      "page": "args‐help.sh",
+      "title": "args-help.sh",
+      "heading": "List style",
+      "anchor": "list-style",
+      "text": "Option name on one line, description indented below: Options: -h, --help Show help -o, --output= Output file Commands: build Build the project"
+    },
+    {
+      "id": 126,
+      "page": "args‐help.sh",
+      "title": "args-help.sh",
+      "heading": "Style globals",
+      "anchor": "style-globals",
+      "text": "Override these to customize help screen colors. Set after sourcing args-help.sh. Variable Default Used for --- --- --- argshelpbold bold Emphasis argshelpitalic italic Missing descriptions, optional args argshelpreset resetall Reset after styled text argshelpsection bold + green Section headers (\"Usage:\", \"Options:\", \"Commands:\") argshelpprogram bold + cyan Program name argshelpversion cyan Version string argshelpcommand magenta Command names argshelpcommandarg italic + magenta Command argument placeholders argshelpoption cyan Option names argshelpoptionarg italic + cyan Option argument placeholders source args-help.sh Override: use yellow for section headers argshelpsection=\"$(ansi::make bold yellow)\""
+    },
+    {
+      "id": 127,
+      "page": "args‐help.sh",
+      "title": "args-help.sh",
+      "heading": "Customization",
+      "anchor": "customization",
+      "text": "Customization"
+    },
+    {
+      "id": 128,
+      "page": "args‐help.sh",
+      "title": "args-help.sh",
+      "heading": "Custom usage text",
+      "anchor": "custom-usage-text",
+      "text": "source box.sh argsprogramusage=\"$(box::make \\ \"my-tool [options] build [target]\" \\ \"my-tool [options] test [suite]\" \\ \"my-tool --version\")\""
+    },
+    {
+      "id": 129,
+      "page": "args‐help.sh",
+      "title": "args-help.sh",
+      "heading": "Header and footer",
+      "anchor": "header-and-footer",
+      "text": "argsprogramheader=\"A powerful deployment tool.\\nSupports multiple environments.\" argsprogramfooter=\"Report bugs to: https://github.com/example/my-tool/issues\""
+    },
+    {
+      "id": 130,
+      "page": "args‐help.sh",
+      "title": "args-help.sh",
+      "heading": "URL-based footer",
+      "anchor": "url-based-footer",
+      "text": "If argsprogramfooter is empty but argsprogramurl is set (via args::program), the help screen shows: For more information visit: The URL is rendered as an OSC 8 hyperlink in supporting terminals."
+    },
+    {
+      "id": 131,
+      "page": "args‐version.sh",
+      "title": "args-version.sh",
+      "heading": "args-version.sh",
+      "anchor": "args-versionsh",
+      "text": "Simple --version / -v handler. Prints the program name and version, then exits. Bash requirement: 4.0+ Dependencies: none (uses argsprogramname and argsprogramversion globals from args.sh) Include guard: args::option::version"
+    },
+    {
+      "id": 132,
+      "page": "args‐version.sh",
+      "title": "args-version.sh",
+      "heading": "Usage",
+      "anchor": "usage",
+      "text": "source \"/path/to/options.bash/args.sh\" source \"/path/to/options.bash/args-version.sh\" args::program \"my-tool\" \"1.0.0\" \"Does useful things\" args::option \"-v, --version\" \"Show version\" args::parse \"$@\" -v or --version triggers args::option::version automatically"
+    },
+    {
+      "id": 133,
+      "page": "args‐version.sh",
+      "title": "args-version.sh",
+      "heading": "Functions",
+      "anchor": "functions",
+      "text": "Functions"
+    },
+    {
+      "id": 134,
+      "page": "args‐version.sh",
+      "title": "args-version.sh",
+      "heading": "args::option::version",
+      "anchor": "argsoptionversion",
+      "text": "Print \"name version\" to stdout and exit with code 0. Output: my-tool 1.0.0"
+    },
+    {
+      "id": 135,
+      "page": "args‐version.sh",
+      "title": "args-version.sh",
+      "heading": "args::option::v",
+      "anchor": "argsoptionv",
+      "text": "Alias for args::option::version."
+    },
+    {
+      "id": 136,
+      "page": "args‐version.sh",
+      "title": "args-version.sh",
+      "heading": "Notes",
+      "anchor": "notes",
+      "text": "This module is intentionally minimal. If you need a more elaborate version display (e.g., with build info or copyright), define your own args::option::version function before sourcing this module, or after sourcing to override it. source args-version.sh Override with custom version display args::option::version() { echo \"${argsprogramname} ${argsprogramversion}\" echo \"Copyright (c) 2025 My Company\" echo \"License: BSD 3-Clause\" exit 0 }"
+    },
+    {
+      "id": 137,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "box.sh",
+      "anchor": "boxsh",
+      "text": "Text box layout engine for multi-line strings. Normalize line widths, add padding, align within a bounding box, and stack boxes horizontally or vertically. Bash requirement: 4.0+ Dependencies: string.sh (auto-loaded) Include guard: box::make"
+    },
+    {
+      "id": 138,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "Usage",
+      "anchor": "usage",
+      "text": "source \"/path/to/options.bash/box.sh\" lines=$(box::make \"Hello\" \"World\" \"!\") box=$(box::exec \"$lines\" padlr 2 2 padtb 1 1) box::out \"$box\""
+    },
+    {
+      "id": 139,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "Concepts",
+      "anchor": "concepts",
+      "text": "A \"box\" is a multi-line string where each line has the same visible width. box::exec processes a multi-line string through a pipeline of layout commands, producing a normalized box. Lines are separated by newlines (\\n). The pipeline commands operate on an internal array of lines and output the result as a multi-line string."
+    },
+    {
+      "id": 140,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "Functions",
+      "anchor": "functions",
+      "text": "Functions"
+    },
+    {
+      "id": 141,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "box::make_lines LINE...",
+      "anchor": "boxmake_lines-line",
+      "text": "Join arguments into a multi-line string. Each argument becomes one line. Embedded \\n sequences are expanded. lines=$(box::makelines \"Hello\" \"World\") Equivalent to: lines=$'Hello\\nWorld'"
+    },
+    {
+      "id": 142,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "box::make LINE...",
+      "anchor": "boxmake-line",
+      "text": "Shortcut for box::makelines + normalize left. Creates a box with all lines padded to equal width (left-aligned). box=$(box::make \"Hi\" \"World\" \"!\") Result: Hi World !"
+    },
+    {
+      "id": 143,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "box::get_width STRING",
+      "anchor": "boxget_width-string",
+      "text": "Return the visible width of the first line (after stripping ANSI codes). box::getwidth \"$box\" # e.g., 5"
+    },
+    {
+      "id": 144,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "box::get_height STRING",
+      "anchor": "boxget_height-string",
+      "text": "Return the number of lines. box::getheight \"$box\" # e.g., 3"
+    },
+    {
+      "id": 145,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "box::exec STRING CMD...",
+      "anchor": "boxexec-string-cmd",
+      "text": "Process a multi-line string through a pipeline of commands. Commands are processed left-to-right, each consuming its own arguments from the argument list. box::exec \"$lines\" normalize left padlr 2 2 padtb 1 1 box::exec \"$lines\" setpad '.' n c ph 2 2 pv 1 1 box::exec \"$lines\" alignlr center 40 aligntb center 10"
+    },
+    {
+      "id": 146,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "Pipeline commands",
+      "anchor": "pipeline-commands",
+      "text": "Command Alias Arguments Description --- --- --- --- normalize n ALIGN Pad all lines to equal width using the given alignment padlr ph LEFT RIGHT Add LEFT padding characters to the left, RIGHT to the right padtb pv TOP BOTTOM Add TOP blank lines above, BOTTOM below alignlr ah ALIGN WIDTH Align the box within a horizontal space of WIDTH aligntb av ALIGN HEIGHT Align the box within a vertical space of HEIGHT setpad sp CHAR Change the padding character (default: space) clean c (none) Strip ANSI codes from all lines extract e FROM COUNT Extract COUNT lines starting at index FROM Alignment values: Horizontal: left / l, right / r, center / c Vertical: top / t, bottom / b, center / c"
+    },
+    {
+      "id": 147,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "normalize",
+      "anchor": "normalize",
+      "text": "Pad all lines to the width of the longest line. box::exec \"$lines\" normalize left # pad right box::exec \"$lines\" n r # pad left box::exec \"$lines\" n center # pad both sides"
+    },
+    {
+      "id": 148,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "pad_lr LEFT RIGHT",
+      "anchor": "pad_lr-left-right",
+      "text": "Add padding characters to each line. box::exec \"$box\" padlr 2 2 # 2 spaces each side box::exec \"$box\" setpad '.' ph 3 3 # 3 dots each side"
+    },
+    {
+      "id": 149,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "pad_tb TOP BOTTOM",
+      "anchor": "pad_tb-top-bottom",
+      "text": "Add blank lines (filled with the current pad character to match line width). box::exec \"$box\" padtb 1 1 # 1 blank line above and below"
+    },
+    {
+      "id": 150,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "align_lr ALIGN WIDTH",
+      "anchor": "align_lr-align-width",
+      "text": "Align the box within a wider horizontal space. Each line is padded to WIDTH. box::exec \"$box\" alignlr center 40 # center in 40-char width"
+    },
+    {
+      "id": 151,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "align_tb ALIGN HEIGHT",
+      "anchor": "align_tb-align-height",
+      "text": "Align the box within a taller vertical space. Blank lines are added to reach HEIGHT. box::exec \"$box\" aligntb center 10 # center in 10 lines"
+    },
+    {
+      "id": 152,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "set_pad CHAR",
+      "anchor": "set_pad-char",
+      "text": "Change the character used by subsequent padding/alignment operations. box::exec \"$lines\" setpad '' normalize center setpad '.' padlr 2 2"
+    },
+    {
+      "id": 153,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "clean",
+      "anchor": "clean",
+      "text": "Strip ANSI escape codes from all lines (via string::clean)."
+    },
+    {
+      "id": 154,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "extract FROM COUNT",
+      "anchor": "extract-from-count",
+      "text": "Extract a sub-range of lines (0-indexed). box::exec \"$box\" extract 1 3 # lines 1, 2, 3"
+    },
+    {
+      "id": 155,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "box::stack_lr STRING1 STRING2",
+      "anchor": "boxstack_lr-string1-string2",
+      "text": "Stack two boxes side-by-side. Both boxes must have the same height (number of lines). left=$(box::exec \"$lines1\" normalize left padlr 1 1 padtb 0 1) right=$(box::exec \"$lines2\" normalize left aligntb top 3) result=$(box::stacklr \"$left\" \"$right\") box::out \"$result\""
+    },
+    {
+      "id": 156,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "box::stack_tb STRING1 STRING2",
+      "anchor": "boxstack_tb-string1-string2",
+      "text": "Stack two boxes vertically. Both boxes must have the same width (line length). top=$(box::exec \"$lines1\" normalize left padlr 2 2) bottom=$(box::exec \"$lines2\" normalize left alignlr left 10) result=$(box::stacktb \"$top\" \"$bottom\") box::out \"$result\""
+    },
+    {
+      "id": 157,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "box::out STRING",
+      "anchor": "boxout-string",
+      "text": "Terminal-aware multi-line output. Each line is printed with echo -e. When stdout is not a terminal, ANSI codes are stripped. Returns 0."
+    },
+    {
+      "id": 158,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "box::warn STRING",
+      "anchor": "boxwarn-string",
+      "text": "Like box::out but to stderr. Returns 0 — safe to use under set -e."
+    },
+    {
+      "id": 159,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "box::err STRING",
+      "anchor": "boxerr-string",
+      "text": "Like box::out but to stderr. Returns 1."
+    },
+    {
+      "id": 160,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "Examples",
+      "anchor": "examples",
+      "text": "Examples"
+    },
+    {
+      "id": 161,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "Padded centered box",
+      "anchor": "padded-centered-box",
+      "text": "lines=$(box::makelines \"a\" \"bc\" \"def\") box=$(box::exec \"$lines\" setpad '' normalize center setpad '.' padlr 2 2 padtb 1 1) box::out \"$box\" Output: ......... ..a... ..bc... ..def.... ........."
+    },
+    {
+      "id": 162,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "Stacking boxes",
+      "anchor": "stacking-boxes",
+      "text": "Vertical stack box1=$(box::exec \"$(box::makelines \"Top\")\" normalize left alignlr center 10) box2=$(box::exec \"$(box::makelines \"Bottom\")\" normalize left alignlr center 10) box::out \"$(box::stacktb \"$box1\" \"$box2\")\" Horizontal stack left=$(box::exec \"$(box::make \"A\" \"B\" \"C\")\" padlr 1 1) right=$(box::exec \"$(box::make \"1\" \"2\" \"3\")\" padlr 1 1) box::out \"$(box::stacklr \"$left\" \"$right\")\""
+    },
+    {
+      "id": 163,
+      "page": "box.sh",
+      "title": "box.sh",
+      "heading": "Complex layout",
+      "anchor": "complex-layout",
+      "text": "lines1=$'a\\nbc\\ndef' lines2=$'1zx\\n2' box1=$(box::exec \"$lines1\" setpad '' normalize center setpad '.' padlr 2 2 padtb 1 1) box2=$(box::exec \"$lines2\" setpad '' normalize center setpad '.' alignlr center 7 aligntb center 4) box::out \"$(box::stacktb \"$box1\" \"$box2\")\""
+    },
+    {
+      "id": 164,
+      "page": "deps.sh",
+      "title": "deps.sh",
+      "heading": "deps.sh",
+      "anchor": "depssh",
+      "text": "Assert that external command-line tools are installed. One function: deps::need. Fails loud and early with a single concise diagnostic — no retries, no recovery, no prompting. Bash requirement: 4.0+ Dependencies: none (uses argsprogramname from args.sh if available, otherwise falls back to ${0##/}) Include guard: deps::need"
+    },
+    {
+      "id": 165,
+      "page": "deps.sh",
+      "title": "deps.sh",
+      "heading": "Usage",
+      "anchor": "usage",
+      "text": "source \"/path/to/options.bash/deps.sh\" Hard dependency — fail early in the preamble. deps::need jq curl Optional / lazy — only check on the code path that needs the tool. case \"$argscommand\" in encrypt) deps::need age ;; compress) deps::need zstd ;; esac"
+    },
+    {
+      "id": 166,
+      "page": "deps.sh",
+      "title": "deps.sh",
+      "heading": "Functions",
+      "anchor": "functions",
+      "text": "Functions"
+    },
+    {
+      "id": 167,
+      "page": "deps.sh",
+      "title": "deps.sh",
+      "heading": "deps::need",
+      "anchor": "depsneed",
+      "text": "deps::need TOOL... Verify that each TOOL is on $PATH via command -v. On success: silent, exit 0. On failure: print one line to stderr listing every missing tool in the order they were given, then exit 1. The error line is prefixed with ${argsprogramname:-${0##/}}:, so: After args::program has been called, the prefix is the registered program name. Before args::program (or in scripts that never source args.sh), the prefix is the script's basename. Called with zero arguments, deps::need is a silent no-op. Example output when jq and age are missing: my-tool: required tool(s) not installed: jq age"
+    },
+    {
+      "id": 168,
+      "page": "deps.sh",
+      "title": "deps.sh",
+      "heading": "Placement patterns",
+      "anchor": "placement-patterns",
+      "text": "Three idiomatic places to put the check: Hard dependency — preamble. Source the library and call deps::need before args::program. The check fires on every invocation, including --help and --version. This is intentional: a tool that can't run shouldn't pretend to report a version. . /.local/share/libs/scripts/deps.sh deps::need jq curl args::program \"my-tool\" \"1.0.0\" \"...\" Optional / lazy dependency — at dispatch. For multi-subcommand or multi-codec utilities, defer the check until the code path that needs the tool actually runs. Keep a small local lookup when there are several: mytool::codecfor() { case \"$1\" in gz) echo gzip ;; zst) echo zstd ;; age) echo age ;; esac } deps::need \"$(mytool::codecfor \"$ext\")\" Inline fallback — no library. For utilities that deliberately don't source the options.bash library (slim wrappers, the library's own vault-curl-style helpers), open-code the same check inline so they stay dependency-free: command -v jq >/dev/null 2>&1 || { echo \"${0##/}: required tool(s) not installed: jq\" >&2 exit 1 }"
+    },
+    {
+      "id": 169,
+      "page": "deps.sh",
+      "title": "deps.sh",
+      "heading": "Notes",
+      "anchor": "notes",
+      "text": "deps.sh uses plain echo, not ansi::err, so it is safe to call before any ANSI module is loaded. This is deliberate — hard-dep checks should run in the earliest preamble, before anything else. There is no companion deps::have predicate. If your code wants a soft \"use bat if present, else cat\" fallback, use command -v >/dev/null 2>&1 inline. The function short-circuits on the first missing tool's detection but still scans the whole list — the goal is one aggregate diagnostic per invocation, not one error per tool."
+    },
+    {
+      "id": 170,
+      "page": "string.sh",
+      "title": "string.sh",
+      "heading": "string.sh",
+      "anchor": "stringsh",
+      "text": "String utilities: padding, cleaning, length calculation, and terminal-aware output. This is the lowest-level module in the library. It has no dependencies and is loaded automatically by box.sh. Bash requirement: 4.0+"
+    },
+    {
+      "id": 171,
+      "page": "string.sh",
+      "title": "string.sh",
+      "heading": "Usage",
+      "anchor": "usage",
+      "text": "source \"/path/to/options.bash/string.sh\""
+    },
+    {
+      "id": 172,
+      "page": "string.sh",
+      "title": "string.sh",
+      "heading": "Functions",
+      "anchor": "functions",
+      "text": "Functions"
+    },
+    {
+      "id": 173,
+      "page": "string.sh",
+      "title": "string.sh",
+      "heading": "string::clean STRING",
+      "anchor": "stringclean-string",
+      "text": "Strip ANSI escape codes from a string. If ansi::strip is available (i.e., an ANSI module has been loaded), it delegates to that function. Otherwise, returns the string unchanged. source ansi.sh source string.sh string::clean \"${RED}hello${RESETALL}\" Output: hello"
+    },
+    {
+      "id": 174,
+      "page": "string.sh",
+      "title": "string.sh",
+      "heading": "string::length STRING",
+      "anchor": "stringlength-string",
+      "text": "Return the visible length of a string (after stripping ANSI codes). Delegates to ansi::length if available, otherwise returns ${#string}. string::length \"${RED}hello${RESETALL}\" Output: 5"
+    },
+    {
+      "id": 175,
+      "page": "string.sh",
+      "title": "string.sh",
+      "heading": "string::make_pad LENGTH [CHAR]",
+      "anchor": "stringmake_pad-length-char",
+      "text": "Create a padding string of the given length filled with CHAR (default: space). string::makepad 5 Output: \" \" (5 spaces) string::makepad 3 \".\" Output: \"...\" The pad character is validated through string::clean — it must be exactly one visible character (but may contain ANSI codes)."
+    },
+    {
+      "id": 176,
+      "page": "string.sh",
+      "title": "string.sh",
+      "heading": "string::pad STRING LENGTH [ALIGN] [CHAR]",
+      "anchor": "stringpad-string-length-align-char",
+      "text": "Pad a string to the given visible length. Alignment options: Value Alias Effect --- --- --- left l Pad on the right (default) right r Pad on the left center c Pad both sides (extra goes right) string::pad \"hi\" 10 left Output: \"hi \" string::pad \"hi\" 10 right \".\" Output: \"........hi\" string::pad \"hi\" 10 center Output: \" hi \" ANSI-aware: the visible length is computed after stripping escape codes, so styled strings are padded correctly."
+    },
+    {
+      "id": 177,
+      "page": "string.sh",
+      "title": "string.sh",
+      "heading": "string::out ARGS...",
+      "anchor": "stringout-args",
+      "text": "Terminal-aware echo -e. When stdout is a terminal (or $TERM is unset), output includes ANSI codes. When piped to a file or another command, ANSI codes are stripped automatically. string::out \"${RED}Error:${RESETALL} something broke\" Terminal: colored output Piped: \"Error: something broke\" Returns 0."
+    },
+    {
+      "id": 178,
+      "page": "string.sh",
+      "title": "string.sh",
+      "heading": "string::warn ARGS...",
+      "anchor": "stringwarn-args",
+      "text": "Like string::out, but writes to stderr. Returns 0 — safe to use under set -e when you need to print a warning without terminating. string::warn \"${YELLOW}Warning:${RESETALL} file is empty\" Writes to stderr, returns 0"
+    },
+    {
+      "id": 179,
+      "page": "string.sh",
+      "title": "string.sh",
+      "heading": "string::err ARGS...",
+      "anchor": "stringerr-args",
+      "text": "Like string::out, but writes to stderr. Always returns 1 — designed for error reporting where the return code signals failure. string::err \"${RED}Error:${RESETALL} file not found\" || true Writes to stderr, returns 1"
+    },
+    {
+      "id": 180,
+      "page": "string.sh",
+      "title": "string.sh",
+      "heading": "Notes",
+      "anchor": "notes",
+      "text": "string::clean and string::length are ANSI-aware only when an ANSI module (ansi.sh or ansi-tput.sh) has been loaded. Without it, they treat the raw string as-is. The terminal detection check is -t 1 for stdout and -t 2 for stderr."
+    },
+    {
+      "id": 181,
+      "page": "test.sh",
+      "title": "test.sh",
+      "heading": "test.sh",
+      "anchor": "testsh",
+      "text": "Built-in test harness for writing automated tests. Follows the same conventions as library modules: include guard, set -euo pipefail, test:: namespace. Auto-loads ansi.sh for colored pass/fail output. Bash requirement: 4.0+ Dependencies: ansi.sh (auto-loaded) Include guard: test::equal"
+    },
+    {
+      "id": 182,
+      "page": "test.sh",
+      "title": "test.sh",
+      "heading": "Usage",
+      "anchor": "usage",
+      "text": "#!/usr/bin/env bash set -euo pipefail source \"$(dirname \"$(realpath \"$0\")\")/../test.sh\" source \"$testlibdir/string.sh\" echo \"string.sh\" test::equal \"$(string::makepad 3 '.')\" \"...\" \"makepad dots\" test::equal \"$(string::pad 'hi' 10 l)\" \"hi \" \"pad left\" test::contains \"hello world\" \"world\" \"contains world\" test::done"
+    },
+    {
+      "id": 183,
+      "page": "test.sh",
+      "title": "test.sh",
+      "heading": "Globals",
+      "anchor": "globals",
+      "text": "testlibdir — absolute path to the library root directory. Use this to source modules under test. testpass — number of passed assertions so far. testfail — number of failed assertions so far. testtotal — total number of assertions so far. testname — current test group label (set via test::name)."
+    },
+    {
+      "id": 184,
+      "page": "test.sh",
+      "title": "test.sh",
+      "heading": "Assertions",
+      "anchor": "assertions",
+      "text": "Assertions"
+    },
+    {
+      "id": 185,
+      "page": "test.sh",
+      "title": "test.sh",
+      "heading": "test::equal ACTUAL EXPECTED [MSG]",
+      "anchor": "testequal-actual-expected-msg",
+      "text": "Assert that ACTUAL equals EXPECTED (string comparison). test::equal \"$(string::length 'hello')\" \"5\" \"length of hello\""
+    },
+    {
+      "id": 186,
+      "page": "test.sh",
+      "title": "test.sh",
+      "heading": "test::not_equal ACTUAL EXPECTED [MSG]",
+      "anchor": "testnot_equal-actual-expected-msg",
+      "text": "Assert that ACTUAL does not equal EXPECTED. test::notequal \"${RED:-}\" \"\" \"RED is defined\""
+    },
+    {
+      "id": 187,
+      "page": "test.sh",
+      "title": "test.sh",
+      "heading": "test::match ACTUAL PATTERN [MSG]",
+      "anchor": "testmatch-actual-pattern-msg",
+      "text": "Assert that ACTUAL matches the extended regex PATTERN. test::match \"$(ansi::make bold)\" $'\\e' \"contains escape byte\""
+    },
+    {
+      "id": 188,
+      "page": "test.sh",
+      "title": "test.sh",
+      "heading": "test::contains HAYSTACK NEEDLE [MSG]",
+      "anchor": "testcontains-haystack-needle-msg",
+      "text": "Assert that HAYSTACK contains the substring NEEDLE (uses grep -qF). test::contains \"${argscleaned[]}\" \"foo\" \"positional arg present\""
+    },
+    {
+      "id": 189,
+      "page": "test.sh",
+      "title": "test.sh",
+      "heading": "test::ok [MSG]",
+      "anchor": "testok-msg",
+      "text": "Unconditional pass. Useful for marking that a code path was reached. test::ok \"sourced without error\""
+    },
+    {
+      "id": 190,
+      "page": "test.sh",
+      "title": "test.sh",
+      "heading": "test::fail_ [MSG]",
+      "anchor": "testfail_-msg",
+      "text": "Unconditional fail. The trailing underscore avoids collision with a potential Bash builtin. test::fail \"should not reach here\""
+    },
+    {
+      "id": 191,
+      "page": "test.sh",
+      "title": "test.sh",
+      "heading": "Lifecycle",
+      "anchor": "lifecycle",
+      "text": "Lifecycle"
+    },
+    {
+      "id": 192,
+      "page": "test.sh",
+      "title": "test.sh",
+      "heading": "test::name LABEL",
+      "anchor": "testname-label",
+      "text": "Set a label for the current test group. This is informational only."
+    },
+    {
+      "id": 193,
+      "page": "test.sh",
+      "title": "test.sh",
+      "heading": "test::done",
+      "anchor": "testdone",
+      "text": "Print a summary of pass/fail counts and exit. Exits 0 if all assertions passed, 1 if any failed. Every test file must call this at the end."
+    },
+    {
+      "id": 194,
+      "page": "test.sh",
+      "title": "test.sh",
+      "heading": "Test runner",
+      "anchor": "test-runner",
+      "text": "The runner script tests/run.sh discovers all tests/test-.sh files and executes each in a separate bash process. It reports which files passed or failed and exits 1 if any file failed. bash tests/run.sh"
+    },
+    {
+      "id": 195,
+      "page": "test.sh",
+      "title": "test.sh",
+      "heading": "Writing a new test file",
+      "anchor": "writing-a-new-test-file",
+      "text": "Create tests/test- .sh. Source test.sh relative to the file location. Source the module(s) under test via $testlibdir. Write assertions. Call test::done at the end. #!/usr/bin/env bash set -euo pipefail scriptdir=\"$(dirname \"$(realpath \"$0\")\")\" source \"$scriptdir/../test.sh\" source \"$testlibdir/box.sh\" echo \"box.sh\" test::equal \"$(box::getwidth 'hello')\" \"5\" \"width of single line\" test::equal \"$(box::getheight $'a\\nb')\" \"2\" \"height of two lines\" test::done"
+    }
+  ]
+}

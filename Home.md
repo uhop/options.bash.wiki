@@ -1,4 +1,9 @@
-<!-- markdownlint-disable-next-line first-line-heading -->
+# options.bash
+
+[![CI][ci-img]][ci-url]
+
+[ci-img]: https://github.com/uhop/options.bash/actions/workflows/tests.yml/badge.svg
+[ci-url]: https://github.com/uhop/options.bash/actions/workflows/tests.yml
 
 `options.bash` is a pure Bash library for building CLI utilities with rich terminal output and option parsing. It requires Bash 4.0+ and has zero external dependencies beyond coreutils and `getopt`.
 
@@ -20,7 +25,7 @@ Major features:
 Clone or add as a sparse worktree:
 
 ```bash
-git clone git@github.com:uhop/options.bash.git
+git clone https://github.com/uhop/options.bash.git
 ```
 
 Source the modules you need:
@@ -43,7 +48,11 @@ args::option "build" "Build the project"
 args::parse "$@"
 ```
 
-# Module reference
+# Search
+
+&#128269; **[Search this wiki](https://uhop.github.io/wiki-search/app/?wiki=uhop/options.bash)** &mdash; ranked, deep-linked search via [wiki-search](https://github.com/uhop/wiki-search); [install the bookmarklet](https://uhop.github.io/wiki-search/) to search in place. Fallback: [GitHub wiki search](https://github.com/search?q=repo%3Auhop%2Foptions.bash&type=wikis).
+
+# Documentation
 
 The library is organized into independently sourceable modules:
 
@@ -52,7 +61,7 @@ The library is organized into independently sourceable modules:
 - [ansi.sh](./ansi.sh) — ANSI escape codes via raw sequences (bash 4.0+). The primary ANSI module.
 - [ansi-tput.sh](./ansi‐tput.sh) — alternative ANSI implementation via `tput` (bash 4.3+).
 - [ansi-utils.sh](./ansi‐utils.sh) — shared ANSI utilities: color math, stripping, composing, output helpers.
-- [ansi-semantic.sh](./ansi‐semantic.sh) — semantic color globals: ERROR, WARN, INFO, OK.
+- [ansi-semantic.sh](./ansi-semantic.sh) — semantic color globals: ERROR, WARN, INFO, OK.
 
 **Text layout:**
 
