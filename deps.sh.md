@@ -1,6 +1,6 @@
 # deps.sh
 
-Assert that external command-line tools are installed. One function: [`deps::need`](#depsneed). Fails loud and early with a single concise diagnostic — no retries, no recovery, no prompting.
+Check that external command-line tools are installed. Two functions: [`deps::need`](#depsneed) asserts — fails loud and early with a single concise diagnostic, no retries, no recovery, no prompting; [`deps::have`](#depshave) probes — a silent 0/1 predicate for soft fallbacks.
 
 **Bash requirement:** 4.0+
 **Dependencies:** none (uses `args_program_name` from [args.sh](./args.sh) if available, otherwise falls back to `${0##*/}`)
@@ -19,6 +19,9 @@ case "$args_command" in
   encrypt) deps::need age ;;
   compress) deps::need zstd ;;
 esac
+
+# Soft fallback — probe without failing.
+if deps::have bat; then bat "$file"; else cat "$file"; fi
 ```
 
 ## Functions
@@ -42,6 +45,24 @@ Example output when `jq` and `age` are missing:
 
 ```text
 my-tool: required tool(s) not installed: jq age
+```
+
+### deps::have
+
+```bash
+deps::have TOOL...
+```
+
+Silent predicate: return `0` when every `TOOL` is on `$PATH`, `1` at the first one that is not. Never prints, never exits — usable directly in conditionals under `set -e` (`if deps::have bat; then …`, `deps::have fzf && …`).
+
+Called with zero arguments, `deps::have` returns 0 — mirroring `deps::need`'s zero-arg no-op.
+
+```bash
+if deps::have bat; then
+  bat "$file"
+else
+  cat "$file"
+fi
 ```
 
 ## Placement patterns
@@ -82,5 +103,5 @@ command -v jq >/dev/null 2>&1 || {
 ## Notes
 
 - `deps.sh` uses plain `echo`, not `ansi::err`, so it is safe to call before any ANSI module is loaded. This is deliberate — hard-dep checks should run in the earliest preamble, before anything else.
-- There is no companion `deps::have` predicate. If your code wants a soft "use `bat` if present, else `cat`" fallback, use `command -v <tool> >/dev/null 2>&1` inline.
+- `deps::have` never prints and short-circuits at the first missing tool; use it for soft "use `bat` if present, else `cat`" fallbacks instead of inline `command -v` checks.
 - The function short-circuits on the first missing tool's detection but still scans the whole list — the goal is one aggregate diagnostic per invocation, not one error per tool.

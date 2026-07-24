@@ -77,7 +77,7 @@ The library is organized into independently sourceable modules:
 
 **Dependency checks:**
 
-- [deps.sh](./deps.sh) — assert external tools are on `$PATH`.
+- [deps.sh](./deps.sh) — assert or probe external tools on `$PATH`.
 
 **Testing:**
 

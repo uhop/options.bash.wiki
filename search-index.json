@@ -36,7 +36,7 @@
       "title": "options.bash",
       "heading": "Documentation",
       "anchor": "documentation",
-      "text": "The library is organized into independently sourceable modules: Terminal output: ansi.sh — ANSI escape codes via raw sequences (bash 4.0+). The primary ANSI module. ansi-tput.sh — alternative ANSI implementation via tput (bash 4.3+). ansi-utils.sh — shared ANSI utilities: color math, stripping, composing, output helpers. ansi-semantic.sh — semantic color globals: ERROR, WARN, INFO, OK. Text layout: string.sh — string primitives: pad, clean, length, output helpers. box.sh — text box layout engine: normalize, pad, align, stack multi-line strings. Option parsing: args.sh — CLI option and command parsing via getopt. args-help.sh — auto-generated colored help screen. args-version.sh — --version / -v handler. args-completion.sh — bash completion script generation. Dependency checks: deps.sh — assert external tools are on $PATH. Testing: test.sh — built-in test harness: assertions, colored output, runner. Examples: examples/ — bootstrap, simple tool, cleanup utility, rich output."
+      "text": "The library is organized into independently sourceable modules: Terminal output: ansi.sh — ANSI escape codes via raw sequences (bash 4.0+). The primary ANSI module. ansi-tput.sh — alternative ANSI implementation via tput (bash 4.3+). ansi-utils.sh — shared ANSI utilities: color math, stripping, composing, output helpers. ansi-semantic.sh — semantic color globals: ERROR, WARN, INFO, OK. Text layout: string.sh — string primitives: pad, clean, length, output helpers. box.sh — text box layout engine: normalize, pad, align, stack multi-line strings. Option parsing: args.sh — CLI option and command parsing via getopt. args-help.sh — auto-generated colored help screen. args-version.sh — --version / -v handler. args-completion.sh — bash completion script generation. Dependency checks: deps.sh — assert or probe external tools on $PATH. Testing: test.sh — built-in test harness: assertions, colored output, runner. Examples: examples/ — bootstrap, simple tool, cleanup utility, rich output."
     },
     {
       "id": 4,
@@ -1324,7 +1324,7 @@
       "title": "deps.sh",
       "heading": "deps.sh",
       "anchor": "depssh",
-      "text": "Assert that external command-line tools are installed. One function: deps::need. Fails loud and early with a single concise diagnostic — no retries, no recovery, no prompting. Bash requirement: 4.0+ Dependencies: none (uses argsprogramname from args.sh if available, otherwise falls back to ${0##/}) Include guard: deps::need"
+      "text": "Check that external command-line tools are installed. Two functions: deps::need asserts — fails loud and early with a single concise diagnostic, no retries, no recovery, no prompting; deps::have probes — a silent 0/1 predicate for soft fallbacks. Bash requirement: 4.0+ Dependencies: none (uses argsprogramname from args.sh if available, otherwise falls back to ${0##/}) Include guard: deps::need"
     },
     {
       "id": 165,
@@ -1332,7 +1332,7 @@
       "title": "deps.sh",
       "heading": "Usage",
       "anchor": "usage",
-      "text": "source \"/path/to/options.bash/deps.sh\" Hard dependency — fail early in the preamble. deps::need jq curl Optional / lazy — only check on the code path that needs the tool. case \"$argscommand\" in encrypt) deps::need age ;; compress) deps::need zstd ;; esac"
+      "text": "source \"/path/to/options.bash/deps.sh\" Hard dependency — fail early in the preamble. deps::need jq curl Optional / lazy — only check on the code path that needs the tool. case \"$argscommand\" in encrypt) deps::need age ;; compress) deps::need zstd ;; esac Soft fallback — probe without failing. if deps::have bat; then bat \"$file\"; else cat \"$file\"; fi"
     },
     {
       "id": 166,
@@ -1354,20 +1354,28 @@
       "id": 168,
       "page": "deps.sh",
       "title": "deps.sh",
-      "heading": "Placement patterns",
-      "anchor": "placement-patterns",
-      "text": "Three idiomatic places to put the check: Hard dependency — preamble. Source the library and call deps::need before args::program. The check fires on every invocation, including --help and --version. This is intentional: a tool that can't run shouldn't pretend to report a version. . /.local/share/libs/scripts/deps.sh deps::need jq curl args::program \"my-tool\" \"1.0.0\" \"...\" Optional / lazy dependency — at dispatch. For multi-subcommand or multi-codec utilities, defer the check until the code path that needs the tool actually runs. Keep a small local lookup when there are several: mytool::codecfor() { case \"$1\" in gz) echo gzip ;; zst) echo zstd ;; age) echo age ;; esac } deps::need \"$(mytool::codecfor \"$ext\")\" Inline fallback — no library. For utilities that deliberately don't source the options.bash library (slim wrappers, the library's own vault-curl-style helpers), open-code the same check inline so they stay dependency-free: command -v jq >/dev/null 2>&1 || { echo \"${0##/}: required tool(s) not installed: jq\" >&2 exit 1 }"
+      "heading": "deps::have",
+      "anchor": "depshave",
+      "text": "deps::have TOOL... Silent predicate: return 0 when every TOOL is on $PATH, 1 at the first one that is not. Never prints, never exits — usable directly in conditionals under set -e (if deps::have bat; then …, deps::have fzf && …). Called with zero arguments, deps::have returns 0 — mirroring deps::need's zero-arg no-op. if deps::have bat; then bat \"$file\" else cat \"$file\" fi"
     },
     {
       "id": 169,
       "page": "deps.sh",
       "title": "deps.sh",
-      "heading": "Notes",
-      "anchor": "notes",
-      "text": "deps.sh uses plain echo, not ansi::err, so it is safe to call before any ANSI module is loaded. This is deliberate — hard-dep checks should run in the earliest preamble, before anything else. There is no companion deps::have predicate. If your code wants a soft \"use bat if present, else cat\" fallback, use command -v >/dev/null 2>&1 inline. The function short-circuits on the first missing tool's detection but still scans the whole list — the goal is one aggregate diagnostic per invocation, not one error per tool."
+      "heading": "Placement patterns",
+      "anchor": "placement-patterns",
+      "text": "Three idiomatic places to put the check: Hard dependency — preamble. Source the library and call deps::need before args::program. The check fires on every invocation, including --help and --version. This is intentional: a tool that can't run shouldn't pretend to report a version. . /.local/share/libs/scripts/deps.sh deps::need jq curl args::program \"my-tool\" \"1.0.0\" \"...\" Optional / lazy dependency — at dispatch. For multi-subcommand or multi-codec utilities, defer the check until the code path that needs the tool actually runs. Keep a small local lookup when there are several: mytool::codecfor() { case \"$1\" in gz) echo gzip ;; zst) echo zstd ;; age) echo age ;; esac } deps::need \"$(mytool::codecfor \"$ext\")\" Inline fallback — no library. For utilities that deliberately don't source the options.bash library (slim wrappers, the library's own vault-curl-style helpers), open-code the same check inline so they stay dependency-free: command -v jq >/dev/null 2>&1 || { echo \"${0##/}: required tool(s) not installed: jq\" >&2 exit 1 }"
     },
     {
       "id": 170,
+      "page": "deps.sh",
+      "title": "deps.sh",
+      "heading": "Notes",
+      "anchor": "notes",
+      "text": "deps.sh uses plain echo, not ansi::err, so it is safe to call before any ANSI module is loaded. This is deliberate — hard-dep checks should run in the earliest preamble, before anything else. deps::have never prints and short-circuits at the first missing tool; use it for soft \"use bat if present, else cat\" fallbacks instead of inline command -v checks. The function short-circuits on the first missing tool's detection but still scans the whole list — the goal is one aggregate diagnostic per invocation, not one error per tool."
+    },
+    {
+      "id": 171,
       "page": "string.sh",
       "title": "string.sh",
       "heading": "string.sh",
@@ -1375,7 +1383,7 @@
       "text": "String utilities: padding, cleaning, length calculation, and terminal-aware output. This is the lowest-level module in the library. It has no dependencies and is loaded automatically by box.sh. Bash requirement: 4.0+"
     },
     {
-      "id": 171,
+      "id": 172,
       "page": "string.sh",
       "title": "string.sh",
       "heading": "Usage",
@@ -1383,7 +1391,7 @@
       "text": "source \"/path/to/options.bash/string.sh\""
     },
     {
-      "id": 172,
+      "id": 173,
       "page": "string.sh",
       "title": "string.sh",
       "heading": "Functions",
@@ -1391,7 +1399,7 @@
       "text": "Functions"
     },
     {
-      "id": 173,
+      "id": 174,
       "page": "string.sh",
       "title": "string.sh",
       "heading": "string::clean STRING",
@@ -1399,7 +1407,7 @@
       "text": "Strip ANSI escape codes from a string. If ansi::strip is available (i.e., an ANSI module has been loaded), it delegates to that function. Otherwise, returns the string unchanged. source ansi.sh source string.sh string::clean \"${RED}hello${RESETALL}\" Output: hello"
     },
     {
-      "id": 174,
+      "id": 175,
       "page": "string.sh",
       "title": "string.sh",
       "heading": "string::length STRING",
@@ -1407,7 +1415,7 @@
       "text": "Return the visible length of a string (after stripping ANSI codes). Delegates to ansi::length if available, otherwise returns ${#string}. string::length \"${RED}hello${RESETALL}\" Output: 5"
     },
     {
-      "id": 175,
+      "id": 176,
       "page": "string.sh",
       "title": "string.sh",
       "heading": "string::make_pad LENGTH [CHAR]",
@@ -1415,7 +1423,7 @@
       "text": "Create a padding string of the given length filled with CHAR (default: space). string::makepad 5 Output: \" \" (5 spaces) string::makepad 3 \".\" Output: \"...\" The pad character is validated through string::clean — it must be exactly one visible character (but may contain ANSI codes)."
     },
     {
-      "id": 176,
+      "id": 177,
       "page": "string.sh",
       "title": "string.sh",
       "heading": "string::pad STRING LENGTH [ALIGN] [CHAR]",
@@ -1423,7 +1431,7 @@
       "text": "Pad a string to the given visible length. Alignment options: Value Alias Effect --- --- --- left l Pad on the right (default) right r Pad on the left center c Pad both sides (extra goes right) string::pad \"hi\" 10 left Output: \"hi \" string::pad \"hi\" 10 right \".\" Output: \"........hi\" string::pad \"hi\" 10 center Output: \" hi \" ANSI-aware: the visible length is computed after stripping escape codes, so styled strings are padded correctly."
     },
     {
-      "id": 177,
+      "id": 178,
       "page": "string.sh",
       "title": "string.sh",
       "heading": "string::out ARGS...",
@@ -1431,7 +1439,7 @@
       "text": "Terminal-aware echo -e. When stdout is a terminal (or $TERM is unset), output includes ANSI codes. When piped to a file or another command, ANSI codes are stripped automatically. string::out \"${RED}Error:${RESETALL} something broke\" Terminal: colored output Piped: \"Error: something broke\" Returns 0."
     },
     {
-      "id": 178,
+      "id": 179,
       "page": "string.sh",
       "title": "string.sh",
       "heading": "string::warn ARGS...",
@@ -1439,7 +1447,7 @@
       "text": "Like string::out, but writes to stderr. Returns 0 — safe to use under set -e when you need to print a warning without terminating. string::warn \"${YELLOW}Warning:${RESETALL} file is empty\" Writes to stderr, returns 0"
     },
     {
-      "id": 179,
+      "id": 180,
       "page": "string.sh",
       "title": "string.sh",
       "heading": "string::err ARGS...",
@@ -1447,7 +1455,7 @@
       "text": "Like string::out, but writes to stderr. Always returns 1 — designed for error reporting where the return code signals failure. string::err \"${RED}Error:${RESETALL} file not found\" || true Writes to stderr, returns 1"
     },
     {
-      "id": 180,
+      "id": 181,
       "page": "string.sh",
       "title": "string.sh",
       "heading": "Notes",
@@ -1455,7 +1463,7 @@
       "text": "string::clean and string::length are ANSI-aware only when an ANSI module (ansi.sh or ansi-tput.sh) has been loaded. Without it, they treat the raw string as-is. The terminal detection check is -t 1 for stdout and -t 2 for stderr."
     },
     {
-      "id": 181,
+      "id": 182,
       "page": "test.sh",
       "title": "test.sh",
       "heading": "test.sh",
@@ -1463,7 +1471,7 @@
       "text": "Built-in test harness for writing automated tests. Follows the same conventions as library modules: include guard, set -euo pipefail, test:: namespace. Auto-loads ansi.sh for colored pass/fail output. Bash requirement: 4.0+ Dependencies: ansi.sh (auto-loaded) Include guard: test::equal"
     },
     {
-      "id": 182,
+      "id": 183,
       "page": "test.sh",
       "title": "test.sh",
       "heading": "Usage",
@@ -1471,7 +1479,7 @@
       "text": "#!/usr/bin/env bash set -euo pipefail source \"$(dirname \"$(realpath \"$0\")\")/../test.sh\" source \"$testlibdir/string.sh\" echo \"string.sh\" test::equal \"$(string::makepad 3 '.')\" \"...\" \"makepad dots\" test::equal \"$(string::pad 'hi' 10 l)\" \"hi \" \"pad left\" test::contains \"hello world\" \"world\" \"contains world\" test::done"
     },
     {
-      "id": 183,
+      "id": 184,
       "page": "test.sh",
       "title": "test.sh",
       "heading": "Globals",
@@ -1479,7 +1487,7 @@
       "text": "testlibdir — absolute path to the library root directory. Use this to source modules under test. testpass — number of passed assertions so far. testfail — number of failed assertions so far. testtotal — total number of assertions so far. testname — current test group label (set via test::name)."
     },
     {
-      "id": 184,
+      "id": 185,
       "page": "test.sh",
       "title": "test.sh",
       "heading": "Assertions",
@@ -1487,7 +1495,7 @@
       "text": "Assertions"
     },
     {
-      "id": 185,
+      "id": 186,
       "page": "test.sh",
       "title": "test.sh",
       "heading": "test::equal ACTUAL EXPECTED [MSG]",
@@ -1495,7 +1503,7 @@
       "text": "Assert that ACTUAL equals EXPECTED (string comparison). test::equal \"$(string::length 'hello')\" \"5\" \"length of hello\""
     },
     {
-      "id": 186,
+      "id": 187,
       "page": "test.sh",
       "title": "test.sh",
       "heading": "test::not_equal ACTUAL EXPECTED [MSG]",
@@ -1503,7 +1511,7 @@
       "text": "Assert that ACTUAL does not equal EXPECTED. test::notequal \"${RED:-}\" \"\" \"RED is defined\""
     },
     {
-      "id": 187,
+      "id": 188,
       "page": "test.sh",
       "title": "test.sh",
       "heading": "test::match ACTUAL PATTERN [MSG]",
@@ -1511,7 +1519,7 @@
       "text": "Assert that ACTUAL matches the extended regex PATTERN. test::match \"$(ansi::make bold)\" $'\\e' \"contains escape byte\""
     },
     {
-      "id": 188,
+      "id": 189,
       "page": "test.sh",
       "title": "test.sh",
       "heading": "test::contains HAYSTACK NEEDLE [MSG]",
@@ -1519,7 +1527,7 @@
       "text": "Assert that HAYSTACK contains the substring NEEDLE (uses grep -qF). test::contains \"${argscleaned[]}\" \"foo\" \"positional arg present\""
     },
     {
-      "id": 189,
+      "id": 190,
       "page": "test.sh",
       "title": "test.sh",
       "heading": "test::ok [MSG]",
@@ -1527,7 +1535,7 @@
       "text": "Unconditional pass. Useful for marking that a code path was reached. test::ok \"sourced without error\""
     },
     {
-      "id": 190,
+      "id": 191,
       "page": "test.sh",
       "title": "test.sh",
       "heading": "test::fail_ [MSG]",
@@ -1535,7 +1543,7 @@
       "text": "Unconditional fail. The trailing underscore avoids collision with a potential Bash builtin. test::fail \"should not reach here\""
     },
     {
-      "id": 191,
+      "id": 192,
       "page": "test.sh",
       "title": "test.sh",
       "heading": "Lifecycle",
@@ -1543,7 +1551,7 @@
       "text": "Lifecycle"
     },
     {
-      "id": 192,
+      "id": 193,
       "page": "test.sh",
       "title": "test.sh",
       "heading": "test::name LABEL",
@@ -1551,7 +1559,7 @@
       "text": "Set a label for the current test group. This is informational only."
     },
     {
-      "id": 193,
+      "id": 194,
       "page": "test.sh",
       "title": "test.sh",
       "heading": "test::done",
@@ -1559,7 +1567,7 @@
       "text": "Print a summary of pass/fail counts and exit. Exits 0 if all assertions passed, 1 if any failed. Every test file must call this at the end."
     },
     {
-      "id": 194,
+      "id": 195,
       "page": "test.sh",
       "title": "test.sh",
       "heading": "Test runner",
@@ -1567,7 +1575,7 @@
       "text": "The runner script tests/run.sh discovers all tests/test-.sh files and executes each in a separate bash process. It reports which files passed or failed and exits 1 if any file failed. bash tests/run.sh"
     },
     {
-      "id": 195,
+      "id": 196,
       "page": "test.sh",
       "title": "test.sh",
       "heading": "Writing a new test file",
